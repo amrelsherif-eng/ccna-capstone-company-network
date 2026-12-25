@@ -1,0 +1,14 @@
+# Packet Tracer and editor backups
+*.pkt.bak
+*.pkt~
+*~
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor state
+.vscode/
+.idea/
+*.swp

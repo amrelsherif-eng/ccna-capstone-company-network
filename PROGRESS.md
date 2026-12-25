@@ -1,0 +1,35 @@
+# Progress
+
+The build runs in twelve phases, in the order of the build book in `docs/build-book/`. Nothing here is ticked yet: a box is ticked when that phase is finished on the Packet Tracer file and its verification passes.
+
+## Phases
+
+- [ ] Phase 1: workspace, devices, modules, power and cabling
+- [ ] Phase 2: basic settings on all nine network devices
+- [ ] Phase 3: VLANs, EtherChannels, trunks, access ports, PortFast and switch management
+- [ ] Phase 4: inter-VLAN routing on Cairo-R2 and Alex-R1 (router-on-a-stick)
+- [ ] Phase 5: WAN point-to-point links and loopback interfaces
+- [ ] Phase 6: OSPF area 0, the default route and NAT overload
+- [ ] Phase 7: the central server, DHCP, DNS, HTTP, the relays and the wired PCs
+- [ ] Phase 8: the two wireless controllers, the six access points and the six laptops
+- [ ] Phase 9: IPv6 on VLAN 10, OSPFv3 and SLAAC
+- [ ] Phase 10: port security on one PC port, and every unused port shut
+- [ ] Phase 11: the final acceptance test
+- [ ] Phase 12: optional fault drill on a copy
+
+## The ten requirements
+
+- [ ] 1. Basic settings on all routers and switches
+- [ ] 2. VLAN 10 and VLAN 20 in the main branch, trunk to the router, inter-VLAN routing, three PCs in each VLAN
+- [ ] 3. EtherChannel between the main-branch switches, PortFast on the PC ports
+- [ ] 4. DHCP for PCs and laptops
+- [ ] 5. DNS and HTTP on the server, the site opens by name
+- [ ] 6. A WLC per branch with every AP joined, WPA2 SSID, one laptop per AP
+- [ ] 7. IPv6 on VLAN 10 with SLAAC and a ping that proves it
+- [ ] 8. OSPF between the three routers with loopback router-ids
+- [ ] 9. Default route on the edge router, carried to the others by OSPF
+- [ ] 10. Port security on one PC port, every unused port shut
+
+## How a box gets ticked
+
+A phase is ticked when its last step in the build book passes on the file that gets committed for it, and the file is in `packet-tracer/`. A requirement is ticked when the check listed for it in the build book's appendix B passes on the final file, with a screenshot in `screenshots/` named after the requirement it proves.
