@@ -7,14 +7,6 @@ The design is fixed before the first cable is placed: addresses, VLANs, ports an
 ## What it demonstrates
 
 - **VLANs and trunking** on five switches: VLAN 10 Management and VLAN 20 Employees, with 802.1Q trunks to the routers.
-
-Company is a two-branch business network built from scratch in Cisco Packet Tracer: a main branch in Cairo, a second branch in Alexandria, three routers tying the two together, and one simulated internet connection hanging off the Cairo edge. This repository is the working record of that build. The network is being configured right now, phase by phase, so the requirements table below says what the design proves and where each item stands today, not a finished result.
-
-The design is fixed before the first cable is placed: addresses, VLANs, ports and passwords all come from one written specification, and the build follows a numbered book of steps that anyone can repeat on their own Packet Tracer. Both documents are in this repository.
-
-## What it demonstrates
-
-- **VLANs and trunking** on five switches: VLAN 10 Management and VLAN 20 Employees, with 802.1Q trunks to the routers.
 - **EtherChannel** between switches, LACP, with matching channel groups on both ends.
 - **Router-on-a-stick** inter-VLAN routing on two branch routers.
 - **DHCP with relay** from one central server for four subnets across both branches.
