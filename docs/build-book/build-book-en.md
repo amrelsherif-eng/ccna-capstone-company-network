@@ -4,13 +4,15 @@ This is the build book for the CCNA project: Idea 1, Company, with a Cairo main 
 
 **How to work through it.** Do the steps in order and do not skip ahead: each phase ends with a verification gate that must pass before the next phase means anything. After each step, read the line marked *You should see* and compare it with your screen. Where a step says *Screenshot*, take one and keep it - the screenshots are the evidence you show at the end.
 
-**What you need.** Cisco Packet Tracer 8.x on a machine that can open a 34-device project, an empty workspace, and this book. The whole build is roughly three to four hours of clicking and typing, spread over 12 phases.
+**What you need.** Cisco Packet Tracer 9.0.1 (the version this build was made and tested on; the labels are close in 8.x) on a machine that can open a 34-device project, an empty workspace, and this book. The whole build is roughly three to four hours of clicking and typing, spread over 12 phases.
 
 **Two decisions already made, applied throughout.** First: the WLC management interface uses **Management VLAN Identifier 0**, because its switch port is untagged on native VLAN 10; setting it to 10 would tag the management frames and the controller would disappear. Second: if Packet Tracer rejects `passive-interface` inside `ipv6 router ospf`, drop that one line and carry on - there is no OSPFv3 neighbour on VLAN 10, so nothing on the wire changes.
 
 **Assumptions the book states rather than hides.** The laptops use the **WPC300N** wireless module, because the older PT-LAPTOP-NM-1W does not do WPA2-PSK in Packet Tracer. The LAP-PT access points ship unpowered, so Phase 1 physically plugs their power adapter in. The switches are 2960-24TT; if your build only offers a 3560, add `switchport trunk encapsulation dot1q` immediately before every `switchport trunk` line that sets the mode. The controller web GUI login is **admin / Admin@123** on both controllers: the design document does not fix it, so this book states it as an assumption. Interface names are written short (`g0/0`, `fa0/8`), which Packet Tracer accepts.
 
-**Values.** Every hostname, address, mask, prefix, VLAN, password, SSID, DHCP pool and access-list line comes from the project description, and was checked against the final build plan line by line: **no value differs**. The only differences are formatting - the plan writes interface names in full (`GigabitEthernet0/0`) and ends each step with `copy running-config startup-config`, which saving the .pkt file makes unnecessary.
+**Values.** Every hostname, address, mask, prefix, VLAN, password, SSID, DHCP pool and access-list line comes from the project description, and was checked against the final build plan line by line: **no value differs**. The only differences are formatting - the plan writes interface names in full (`GigabitEthernet0/0`) and ends each step with `copy running-config startup-config`, which saving the .pkt file replaces as long as nobody power cycles the devices.
+
+> Before you ever click Power Cycle Devices, run `copy running-config startup-config` on all nine routers and switches, and click **Save Configuration** in both controllers. Without that, a power cycle erases them.
 
 **Total: 208 numbered steps** across 12 phases, then three appendices: the full configuration of each device, the ten-requirement checklist, and the troubleshooting table.
 
@@ -74,7 +76,7 @@ Arrange the Cairo devices in one clear block on the left half: Cairo-R1 and Cair
 
 **You should see:** Each of the four Cairo laptops is visibly closer to its own AP than to any other AP.
 
-> Packet Tracer pairs a laptop with the AP that has the strongest signal, so physical distance on the canvas decides the pairing. This layout step is not cosmetic.
+> Packet Tracer pairs a laptop with the AP that has the strongest signal, and it measures that in the **Physical** view, not on the logical canvas. In the Physical view move each AP next to its own laptop and away from the others, and in the AP's Config > Port 1 lower Coverage Range from 250 m so that no other laptop is inside it. The committed files use 12 m.
 
 ### Step 1.9 - Workspace layout - Alexandria cluster
 
@@ -632,7 +634,7 @@ exit
 
 ### Step 3.5 - SW-C1 - access ports for the server and AP-C1, AP-C2
 
-Put Fa0/10 (server), Fa0/21 (AP-C1) and Fa0/22 (AP-C2) in VLAN 10. No PortFast here: these are infrastructure ports, not PC ports.
+Put Fa0/10 (server), Fa0/21 (AP-C1) and Fa0/22 (AP-C2) in VLAN 10. No PortFast here: these are infrastructure ports, not PC ports. The two AP ports become trunks in step 8.9.
 
 ```
 configure terminal
@@ -772,7 +774,7 @@ exit
 
 ### Step 3.14 - SW-C3 - access ports for AP-C3 and AP-C4
 
-Fa0/21 and Fa0/22 into VLAN 10, no PortFast.
+Fa0/21 and Fa0/22 into VLAN 10, no PortFast. They become trunks in step 8.9.
 
 ```
 configure terminal
@@ -893,7 +895,7 @@ exit
 
 ### Step 3.22 - SW-A1 - access port for AP-A1 on Fa0/21
 
-Fa0/21 into VLAN 10, no PortFast.
+Fa0/21 into VLAN 10, no PortFast. It becomes a trunk in step 8.18.
 
 ```
 configure terminal
@@ -959,7 +961,7 @@ exit
 
 ### Step 3.26 - SW-A2 - access port for AP-A2 on Fa0/21
 
-Fa0/21 into VLAN 10, no PortFast.
+Fa0/21 into VLAN 10, no PortFast. It becomes a trunk in step 8.18.
 
 ```
 configure terminal
@@ -1755,17 +1757,30 @@ then Apply, then OK
 
 ### Step 8.9 - WLC-Cairo - bind the WLAN to the employees interface
 
-Open **WLANs**, click the WLAN ID of Company-WiFi, and on the **General** tab make sure it is enabled and points at employees.
+Open **WLANs**, click the WLAN ID of Company-WiFi, and on the **General** tab make sure it is enabled and points at employees. Then, on the **Advanced** tab, tick FlexConnect Local Switching and Local Auth, and turn the AP switch ports into trunks.
 
 ```
 Profile Name:                  Company-WiFi
 SSID:                          Company-WiFi
 Status:                        Enabled (ticked)
 Interface/Interface Group(G):  employees
+then open the Advanced tab:
+FlexConnect Local Switching:   Enabled (ticked)
+FlexConnect Local Auth:        Enabled (ticked)
 then click Apply
+
+On SW-C1 and again on SW-C3:
+configure terminal
+interface range fa0/21-22
+switchport mode trunk
+switchport trunk native vlan 10
+switchport trunk allowed vlan 10,20
+exit
 ```
 
-**You should see:** The WLAN page saves without a red error banner.
+**You should see:** The WLAN page saves without a red error banner, and `show interfaces trunk` on SW-C1 and SW-C3 lists Fa0/21 and Fa0/22 with native VLAN 10.
+
+> Why: with central switching, Packet Tracer sends the client traffic out of the WLC-2504 untagged, so it lands in native VLAN 10 and the laptops take 192.168.10.x addresses. With local switching the AP itself tags the clients into VLAN 20, which is why its port has to be a trunk. The APs are still registered on, and configured by, the controller.
 
 ### Step 8.10 - WLC-Cairo - WPA2-PSK security on the WLAN
 
@@ -1882,11 +1897,20 @@ Open WLANs > the Company-WiFi WLAN and set the interface to employees, then the 
 
 ```
 General tab:  Interface = employees, Status = Enabled
+Advanced tab: FlexConnect Local Switching and FlexConnect Local Auth ticked
 Security > Layer 2:
   Layer 2 Security: WPA+WPA2
   WPA2 Policy and AES: ticked
   PSK: ticked, ASCII, Company@12345
 then Apply
+
+On SW-A1 and again on SW-A2:
+configure terminal
+interface fa0/21
+switchport mode trunk
+switchport trunk native vlan 10
+switchport trunk allowed vlan 10,20
+exit
 ```
 
 **You should see:** The WLAN shows [WPA2][Auth(PSK)] and is bound to employees.
@@ -1915,7 +1939,7 @@ Same check for `AP-A1` and `AP-A2`: tooltip address in 192.168.110.101-200, CAPW
 
 ### Step 8.22 - LAP-C1 - join Company-WiFi
 
-On `LAP-C1`: Desktop > **PC Wireless** > **Connect** tab > Refresh, select **Company-WiFi**, click Connect, and type the passphrase. It must associate with `AP-C1`, so keep the laptop icon next to that AP on the canvas.
+On `LAP-C1`: Desktop > **PC Wireless** > **Connect** tab > Refresh, select **Company-WiFi**, click Connect, and type the passphrase. It must associate with `AP-C1`, so keep the two next to each other in the Physical view.
 
 ```
 SSID:        Company-WiFi
@@ -1929,7 +1953,7 @@ then Connect
 
 ### Step 8.23 - LAP-C2 - join Company-WiFi
 
-On `LAP-C2`: Desktop > **PC Wireless** > **Connect** tab > Refresh, select **Company-WiFi**, click Connect, and type the passphrase. It must associate with `AP-C2`, so keep the laptop icon next to that AP on the canvas.
+On `LAP-C2`: Desktop > **PC Wireless** > **Connect** tab > Refresh, select **Company-WiFi**, click Connect, and type the passphrase. It must associate with `AP-C2`, so keep the two next to each other in the Physical view.
 
 ```
 SSID:        Company-WiFi
@@ -1941,7 +1965,7 @@ then Connect
 
 ### Step 8.24 - LAP-C3 - join Company-WiFi
 
-On `LAP-C3`: Desktop > **PC Wireless** > **Connect** tab > Refresh, select **Company-WiFi**, click Connect, and type the passphrase. It must associate with `AP-C3`, so keep the laptop icon next to that AP on the canvas.
+On `LAP-C3`: Desktop > **PC Wireless** > **Connect** tab > Refresh, select **Company-WiFi**, click Connect, and type the passphrase. It must associate with `AP-C3`, so keep the two next to each other in the Physical view.
 
 ```
 SSID:        Company-WiFi
@@ -1953,7 +1977,7 @@ then Connect
 
 ### Step 8.25 - LAP-C4 - join Company-WiFi
 
-On `LAP-C4`: Desktop > **PC Wireless** > **Connect** tab > Refresh, select **Company-WiFi**, click Connect, and type the passphrase. It must associate with `AP-C4`, so keep the laptop icon next to that AP on the canvas.
+On `LAP-C4`: Desktop > **PC Wireless** > **Connect** tab > Refresh, select **Company-WiFi**, click Connect, and type the passphrase. It must associate with `AP-C4`, so keep the two next to each other in the Physical view.
 
 ```
 SSID:        Company-WiFi
@@ -1965,7 +1989,7 @@ then Connect
 
 ### Step 8.26 - LAP-A1 - join Company-WiFi
 
-On `LAP-A1`: Desktop > **PC Wireless** > **Connect** tab > Refresh, select **Company-WiFi**, click Connect, and type the passphrase. It must associate with `AP-A1`, so keep the laptop icon next to that AP on the canvas.
+On `LAP-A1`: Desktop > **PC Wireless** > **Connect** tab > Refresh, select **Company-WiFi**, click Connect, and type the passphrase. It must associate with `AP-A1`, so keep the two next to each other in the Physical view.
 
 ```
 SSID:        Company-WiFi
@@ -1977,7 +2001,7 @@ then Connect
 
 ### Step 8.27 - LAP-A2 - join Company-WiFi
 
-On `LAP-A2`: Desktop > **PC Wireless** > **Connect** tab > Refresh, select **Company-WiFi**, click Connect, and type the passphrase. It must associate with `AP-A2`, so keep the laptop icon next to that AP on the canvas.
+On `LAP-A2`: Desktop > **PC Wireless** > **Connect** tab > Refresh, select **Company-WiFi**, click Connect, and type the passphrase. It must associate with `AP-A2`, so keep the two next to each other in the Physical view.
 
 ```
 SSID:        Company-WiFi
@@ -1989,11 +2013,11 @@ then Connect
 
 ### Step 8.28 - Both controllers - prove each laptop is on its own AP
 
-In WLC-Cairo open **MONITOR > Clients**. Six clients exist in total: four on this controller, two on WLC-Alex. Each laptop must be listed under its own AP.
+Packet Tracer does not support the MONITOR > Clients page, so prove it in two places: the wireless link drawn on the logical canvas from each laptop to its AP, and WIRELESS > All APs on both controllers, with four APs on WLC-Cairo and two on WLC-Alex.
 
 **You should see:** Cairo: LAP-C1 under AP-C1, LAP-C2 under AP-C2, LAP-C3 under AP-C3, LAP-C4 under AP-C4. Alexandria: LAP-A1 under AP-A1, LAP-A2 under AP-A2.
 
-> If a laptop attached to the wrong AP, drag its icon closer to its own AP, disconnect and reconnect in PC Wireless. The nearest AP wins in Packet Tracer.
+> If a laptop attached to the wrong AP, move it closer to its own AP in the **Physical** view, disconnect and reconnect in PC Wireless. The logical canvas has no effect on the signal.
 
 **Screenshot:** take one here and keep it.
 
@@ -2205,6 +2229,8 @@ exit
 On `PC-C1`, `PC-C2`, `PC-C3`: Desktop > IP Configuration > IPv6 section, choose **Automatic** (not DHCP, not Static), then check the address it builds.
 
 **You should see:** Each PC shows an IPv6 address inside 2001:db8:10::/64 built from its own MAC.
+
+> The address comes from the router's next Router Advertisement, which can be up to ten simulated minutes away. Click Fast Forward Time several times before deciding it failed. The wireless laptops may also show an address from this prefix: the AP passes the native VLAN 10 advertisement on to its clients. VLAN 20 itself carries no IPv6 configuration.
 
 **Screenshot:** take one here and keep it.
 
@@ -2670,7 +2696,7 @@ On Server:    Services > DHCP > Address Table
 
 **You should see:** No helper line, an APIPA address on the PC, and no lease in the 192.168.120.x range.
 
-> The laptops stay online through this fault because the controller is their DHCP proxy: their request goes to the WLC, which forwards it to 192.168.10.10 itself. A broken proxy is a separate fourth fault.
+> The Alexandria laptops lose DHCP too: with FlexConnect local switching their request reaches the router in VLAN 20 like a wired PC's, so it needs the same helper. A laptop that already holds a lease keeps it until it renews.
 
 **Screenshot:** take one here and keep it.
 
@@ -2998,9 +3024,14 @@ switchport mode trunk
 switchport trunk native vlan 10
 switchport trunk allowed vlan 10,20
 exit
-interface range fa0/10, fa0/21-22
+interface fa0/10
 switchport mode access
 switchport access vlan 10
+exit
+interface range fa0/21-22
+switchport mode trunk
+switchport trunk native vlan 10
+switchport trunk allowed vlan 10,20
 exit
 interface vlan 10
 ip address 192.168.10.11 255.255.255.0
@@ -3111,8 +3142,9 @@ switchport access vlan 10
 spanning-tree portfast
 exit
 interface range fa0/21-22
-switchport mode access
-switchport access vlan 10
+switchport mode trunk
+switchport trunk native vlan 10
+switchport trunk allowed vlan 10,20
 exit
 interface vlan 10
 ip address 192.168.10.13 255.255.255.0
@@ -3176,8 +3208,9 @@ switchport access vlan 10
 spanning-tree portfast
 exit
 interface fa0/21
-switchport mode access
-switchport access vlan 10
+switchport mode trunk
+switchport trunk native vlan 10
+switchport trunk allowed vlan 10,20
 exit
 interface vlan 10
 ip address 192.168.110.11 255.255.255.0
@@ -3231,8 +3264,9 @@ switchport access vlan 20
 spanning-tree portfast
 exit
 interface fa0/21
-switchport mode access
-switchport access vlan 10
+switchport mode trunk
+switchport trunk native vlan 10
+switchport trunk allowed vlan 10,20
 exit
 interface vlan 10
 ip address 192.168.110.12 255.255.255.0
@@ -3265,8 +3299,10 @@ end
 | Symptom | Likely cause | Command that confirms it | Fix |
 |---|---|---|---|
 | A PC shows 169.254.x.x | No DHCP reply reaches its VLAN | `show run interface g0/0.20` on the branch router | Add the missing `ip helper-address 192.168.10.10`, then `ipconfig /renew` |
-| An AP never registers on the controller | Wrong VLAN on the AP port, or the controller is not reachable in VLAN 10 | AP tooltip, then `show vlan brief` on its switch | Fix the access VLAN to 10; reboot the AP by unplugging and replugging its power adapter |
-| A laptop is on the wrong AP | It is physically closer to another AP | WLC MONITOR > Clients | Drag the laptop next to its own AP, disconnect and reconnect in PC Wireless |
+| An AP never registers on the controller | Native VLAN on the AP port is not 10, or the controller is not reachable in VLAN 10 | AP tooltip, then `show interfaces trunk` on its switch | Set native VLAN 10 on the AP trunk; reboot the AP by unplugging and replugging its power adapter |
+| A laptop is on the wrong AP | It is closer to another AP in the Physical view | The wireless link on the logical canvas | Move the laptop next to its own AP in the Physical view, disconnect and reconnect in PC Wireless |
+| A laptop takes a 192.168.10.x address instead of VLAN 20 | The WLAN uses central switching, which leaves the WLC-2504 untagged in Packet Tracer | `ipconfig` on the laptop, then the WLAN Advanced tab | Tick FlexConnect Local Switching and Local Auth, and make the AP port a trunk with native VLAN 10 (steps 8.9 and 8.18) |
+| A VLAN 10 PC has no IPv6 address | The Router Advertisement has not arrived yet | `ipv6config` on the PC | Fast Forward several times; if it stays empty, enter `no ipv6 unicast-routing` then `ipv6 unicast-routing` on the branch router and re-enter its OSPFv3 lines |
 | An EtherChannel member is not bundled | Mismatched mode or a shut port on one side | `show etherchannel summary` | Match LACP active on both sides, `no shutdown` on the member, then Fast Forward |
 | A VLAN does not reach the router | Port in the wrong VLAN, or the trunk does not allow it | `show vlan brief`, `show interfaces trunk` | Fix the access VLAN or add the VLAN to the trunk allowed list |
 | An OSPF neighbour is missing | Missing network statement or an address mismatch | `show ip ospf neighbor`, `show ip ospf interface brief` | Re-add the network statement; check both ends are in area 0 |

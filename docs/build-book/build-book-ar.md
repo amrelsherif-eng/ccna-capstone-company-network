@@ -4,13 +4,15 @@
 
 **إزاي تمشي عليه.** اعمل الخطوات بالترتيب ومتسبقش: كل مرحلة بتخلص بفحص لازم يعدّي قبل ما المرحلة اللي بعدها يبقى ليها معنى. بعد كل خطوة اقرا سطر *المطلوب تشوف* وقارنه بالشاشة بتاعتك. وأي خطوة مكتوب عليها *Screenshot* خد صورة واحتفظ بيها — الصور دي هي الدليل اللي هتعرضه في الآخر.
 
-**اللي محتاجه.** Cisco Packet Tracer إصدار 8.x على جهاز يفتح مشروع فيه 34 جهاز، وworkspace فاضي، والكتاب ده. البناء كله تقريباً من 3 لـ4 ساعات ضغط وكتابة، موزعين على 12 مرحلة.
+**اللي محتاجه.** Cisco Packet Tracer إصدار 9.0.1 (النسخة اللي المشروع اتبنى واتجرّب عليها، والأسماء قريبة في 8.x) على جهاز يفتح مشروع فيه 34 جهاز، وworkspace فاضي، والكتاب ده. البناء كله تقريباً من 3 لـ4 ساعات ضغط وكتابة، موزعين على 12 مرحلة.
 
 **قرارين متطبّقين في الكتاب كله.** الأول: واجهة إدارة الـWLC بتستخدم **Management VLAN Identifier = 0**، لأن منفذها على الـswitch untagged على native VLAN 10؛ لو حطيت 10 فرامات الإدارة هتتاج والـcontroller هيختفي. التاني: لو Packet Tracer رفض `passive-interface` جوه `ipv6 router ospf`، سيب السطر ده وكمّل — مفيش جار OSPFv3 على VLAN 10، فمفيش أي فرق على الشبكة.
 
 **افتراضات معلنة مش مخفية.** اللابتوبات بتستخدم موديول **WPC300N**، لأن PT-LAPTOP-NM-1W القديم مش بيدعم WPA2-PSK في Packet Tracer. الـLAP-PT بتطلع من غير باور، فالمرحلة 1 بتركّب الـpower adapter. الـswitches 2960-24TT؛ ولو نسختك فيها 3560 بس، ضيف `switchport trunk encapsulation dot1q` قبل كل سطر بيحط الوضع trunk. دخول GUI الـcontroller هو **admin / Admin@123** على الاتنين، وده افتراض لأن ملف التصميم مش بيحدده. أسماء الواجهات مكتوبة قصيرة (`g0/0` و`fa0/8`)، وPacket Tracer بيقبلها.
 
 **القيم.** كل hostname وaddress وmask وprefix وVLAN وpassword وSSID وDHCP pool وسطر access-list جايين من وصف المشروع، واتطابقوا مع خطة التنفيذ النهائية سطر بسطر: **مفيش قيمة مختلفة**. الفروق شكل بس — الخطة بتكتب أسماء الواجهات كاملة (`GigabitEthernet0/0`) وبتختم كل خطوة بـ`copy running-config startup-config`، والملف المحفوظ .pkt بيغني عن السطر ده.
+
+> قبل ما تضغط Power Cycle Devices في أي وقت، اكتب `copy running-config startup-config` على التسع راوترات وسويتشات، واضغط **Save Configuration** في الاتنين controllers. من غير كده الإعدادات بتتمسح.
 
 **الإجمالي: 208 خطوة مرقّمة** على 12 مرحلة، وبعدهم تلات ملاحق: الإعداد الكامل لكل جهاز، وتشيك ليست المتطلبات العشرة، وجدول الأعطال.
 
@@ -74,7 +76,7 @@
 
 **المطلوب تشوف:** كل Laptop من الأربعة بتوع Cairo أقرب لـAP بتاعه من أي AP تاني بالعين.
 
-> Packet Tracer بيربط الـLaptop بالـAP اللي إشارته أقوى، يعني المسافة على الـcanvas هي اللي بتحدد الربط. الخطوة دي مش شكل بس.
+> Packet Tracer بيربط الـLaptop بالـAP اللي إشارته أقوى، وبيقيس المسافة في الـ**Physical** view مش على الـlogical canvas. في الـPhysical view حط كل AP جنب الـLaptop بتاعه وبعيد عن الباقي، ومن Config > Port 1 في الـAP قلّل Coverage Range من 250 متر عشان مفيش Laptop تاني يبقى جواه. الملفات المرفوعة مستخدمة 12 متر.
 
 ### الخطوة 1.9 - Workspace layout - Alexandria cluster
 
@@ -632,7 +634,7 @@ exit
 
 ### الخطوة 3.5 - SW-C1 - access ports for the server and AP-C1, AP-C2
 
-حط Fa0/10 (السيرفر) و Fa0/21 (AP-C1) و Fa0/22 (AP-C2) في VLAN 10. من غير PortFast هنا: دي منافذ infrastructure مش منافذ PCs.
+حط Fa0/10 (السيرفر) و Fa0/21 (AP-C1) و Fa0/22 (AP-C2) في VLAN 10. من غير PortFast هنا: دي منافذ infrastructure مش منافذ PCs. منفذين الـAPs بيتحولوا trunk في الخطوة 8.9.
 
 ```
 configure terminal
@@ -772,7 +774,7 @@ exit
 
 ### الخطوة 3.14 - SW-C3 - access ports for AP-C3 and AP-C4
 
-Fa0/21 و Fa0/22 في VLAN 10، من غير PortFast.
+Fa0/21 و Fa0/22 في VLAN 10، من غير PortFast. بيتحولوا trunk في الخطوة 8.9.
 
 ```
 configure terminal
@@ -893,7 +895,7 @@ exit
 
 ### الخطوة 3.22 - SW-A1 - access port for AP-A1 on Fa0/21
 
-Fa0/21 في VLAN 10، من غير PortFast.
+Fa0/21 في VLAN 10، من غير PortFast. بيتحول trunk في الخطوة 8.18.
 
 ```
 configure terminal
@@ -959,7 +961,7 @@ exit
 
 ### الخطوة 3.26 - SW-A2 - access port for AP-A2 on Fa0/21
 
-Fa0/21 في VLAN 10، من غير PortFast.
+Fa0/21 في VLAN 10، من غير PortFast. بيتحول trunk في الخطوة 8.18.
 
 ```
 configure terminal
@@ -1755,17 +1757,30 @@ then Apply, then OK
 
 ### الخطوة 8.9 - WLC-Cairo - bind the WLAN to the employees interface
 
-افتح **WLANs**، اضغط على WLAN ID بتاع Company-WiFi، وفي تبويب **General** اتأكد إنه enabled ومربوط بـemployees.
+افتح **WLANs**، اضغط على WLAN ID بتاع Company-WiFi، وفي تبويب **General** اتأكد إنه enabled ومربوط بـemployees. وبعدها في تبويب **Advanced** علّم على FlexConnect Local Switching و Local Auth، وحوّل منافذ الـAPs على الـswitches لـtrunk.
 
 ```
 Profile Name:                  Company-WiFi
 SSID:                          Company-WiFi
 Status:                        Enabled (ticked)
 Interface/Interface Group(G):  employees
+then open the Advanced tab:
+FlexConnect Local Switching:   Enabled (ticked)
+FlexConnect Local Auth:        Enabled (ticked)
 then click Apply
+
+On SW-C1 and again on SW-C3:
+configure terminal
+interface range fa0/21-22
+switchport mode trunk
+switchport trunk native vlan 10
+switchport trunk allowed vlan 10,20
+exit
 ```
 
-**المطلوب تشوف:** صفحة الـWLAN بتتحفظ من غير شريط خطأ أحمر.
+**المطلوب تشوف:** صفحة الـWLAN بتتحفظ من غير شريط خطأ أحمر، و`show interfaces trunk` على SW-C1 و SW-C3 بيوري Fa0/21 و Fa0/22 على native VLAN 10.
+
+> السبب: مع الـcentral switching، Packet Tracer بيطلّع ترافيك العملاء من الـWLC-2504 من غير tag، فبيقع في native VLAN 10 واللابتوبات بتاخد عناوين 192.168.10.x. مع الـlocal switching الـAP نفسه هو اللي بيحط العملاء في VLAN 20، وعشان كده منفذه لازم يبقى trunk. الـAPs لسه مسجّلة على الـcontroller وبتاخد إعداداتها منه.
 
 ### الخطوة 8.10 - WLC-Cairo - WPA2-PSK security on the WLAN
 
@@ -1882,11 +1897,20 @@ then Apply, then OK
 
 ```
 General tab:  Interface = employees, Status = Enabled
+Advanced tab: FlexConnect Local Switching and FlexConnect Local Auth ticked
 Security > Layer 2:
   Layer 2 Security: WPA+WPA2
   WPA2 Policy and AES: ticked
   PSK: ticked, ASCII, Company@12345
 then Apply
+
+On SW-A1 and again on SW-A2:
+configure terminal
+interface fa0/21
+switchport mode trunk
+switchport trunk native vlan 10
+switchport trunk allowed vlan 10,20
+exit
 ```
 
 **المطلوب تشوف:** الـWLAN بيوري [WPA2][Auth(PSK)] ومربوط بـemployees.
@@ -1915,7 +1939,7 @@ Save Configuration فوق على اليمين، وأكّد OK.
 
 ### الخطوة 8.22 - LAP-C1 - join Company-WiFi
 
-على `LAP-C1`: Desktop > **PC Wireless** > تبويب **Connect** > Refresh، اختار **Company-WiFi**، اضغط Connect، واكتب الـpassword. لازم يرتبط بـ`AP-C1`، فخلي أيقونة الـLaptop جنب الـAP ده على الـcanvas.
+على `LAP-C1`: Desktop > **PC Wireless** > تبويب **Connect** > Refresh، اختار **Company-WiFi**، اضغط Connect، واكتب الـpassword. لازم يرتبط بـ`AP-C1`، فخليهم جنب بعض في الـPhysical view.
 
 ```
 SSID:        Company-WiFi
@@ -1929,7 +1953,7 @@ then Connect
 
 ### الخطوة 8.23 - LAP-C2 - join Company-WiFi
 
-على `LAP-C2`: Desktop > **PC Wireless** > تبويب **Connect** > Refresh، اختار **Company-WiFi**، اضغط Connect، واكتب الـpassword. لازم يرتبط بـ`AP-C2`، فخلي أيقونة الـLaptop جنب الـAP ده على الـcanvas.
+على `LAP-C2`: Desktop > **PC Wireless** > تبويب **Connect** > Refresh، اختار **Company-WiFi**، اضغط Connect، واكتب الـpassword. لازم يرتبط بـ`AP-C2`، فخليهم جنب بعض في الـPhysical view.
 
 ```
 SSID:        Company-WiFi
@@ -1941,7 +1965,7 @@ then Connect
 
 ### الخطوة 8.24 - LAP-C3 - join Company-WiFi
 
-على `LAP-C3`: Desktop > **PC Wireless** > تبويب **Connect** > Refresh، اختار **Company-WiFi**، اضغط Connect، واكتب الـpassword. لازم يرتبط بـ`AP-C3`، فخلي أيقونة الـLaptop جنب الـAP ده على الـcanvas.
+على `LAP-C3`: Desktop > **PC Wireless** > تبويب **Connect** > Refresh، اختار **Company-WiFi**، اضغط Connect، واكتب الـpassword. لازم يرتبط بـ`AP-C3`، فخليهم جنب بعض في الـPhysical view.
 
 ```
 SSID:        Company-WiFi
@@ -1953,7 +1977,7 @@ then Connect
 
 ### الخطوة 8.25 - LAP-C4 - join Company-WiFi
 
-على `LAP-C4`: Desktop > **PC Wireless** > تبويب **Connect** > Refresh، اختار **Company-WiFi**، اضغط Connect، واكتب الـpassword. لازم يرتبط بـ`AP-C4`، فخلي أيقونة الـLaptop جنب الـAP ده على الـcanvas.
+على `LAP-C4`: Desktop > **PC Wireless** > تبويب **Connect** > Refresh، اختار **Company-WiFi**، اضغط Connect، واكتب الـpassword. لازم يرتبط بـ`AP-C4`، فخليهم جنب بعض في الـPhysical view.
 
 ```
 SSID:        Company-WiFi
@@ -1965,7 +1989,7 @@ then Connect
 
 ### الخطوة 8.26 - LAP-A1 - join Company-WiFi
 
-على `LAP-A1`: Desktop > **PC Wireless** > تبويب **Connect** > Refresh، اختار **Company-WiFi**، اضغط Connect، واكتب الـpassword. لازم يرتبط بـ`AP-A1`، فخلي أيقونة الـLaptop جنب الـAP ده على الـcanvas.
+على `LAP-A1`: Desktop > **PC Wireless** > تبويب **Connect** > Refresh، اختار **Company-WiFi**، اضغط Connect، واكتب الـpassword. لازم يرتبط بـ`AP-A1`، فخليهم جنب بعض في الـPhysical view.
 
 ```
 SSID:        Company-WiFi
@@ -1977,7 +2001,7 @@ then Connect
 
 ### الخطوة 8.27 - LAP-A2 - join Company-WiFi
 
-على `LAP-A2`: Desktop > **PC Wireless** > تبويب **Connect** > Refresh، اختار **Company-WiFi**، اضغط Connect، واكتب الـpassword. لازم يرتبط بـ`AP-A2`، فخلي أيقونة الـLaptop جنب الـAP ده على الـcanvas.
+على `LAP-A2`: Desktop > **PC Wireless** > تبويب **Connect** > Refresh، اختار **Company-WiFi**، اضغط Connect، واكتب الـpassword. لازم يرتبط بـ`AP-A2`، فخليهم جنب بعض في الـPhysical view.
 
 ```
 SSID:        Company-WiFi
@@ -1989,11 +2013,11 @@ then Connect
 
 ### الخطوة 8.28 - Both controllers - prove each laptop is on its own AP
 
-في WLC-Cairo افتح **MONITOR > Clients**. فيه ست عملاء في الإجمالي: أربعة على الـcontroller ده واتنين على WLC-Alex. كل Laptop لازم يظهر تحت الـAP بتاعه.
+Packet Tracer مش بيدعم صفحة MONITOR > Clients، فالإثبات من مكانين: وصلة الوايرلس المرسومة على الـlogical canvas من كل Laptop للـAP بتاعه، و WIRELESS > All APs على الاتنين controllers: أربعة APs على WLC-Cairo واتنين على WLC-Alex.
 
 **المطلوب تشوف:** Cairo: LAP-C1 تحت AP-C1، و LAP-C2 تحت AP-C2، و LAP-C3 تحت AP-C3، و LAP-C4 تحت AP-C4. Alexandria: LAP-A1 تحت AP-A1، و LAP-A2 تحت AP-A2.
 
-> لو Laptop ارتبط بـAP غلط، اسحب أيقونته قريب من الـAP بتاعه، واعمل Disconnect ثم Connect من PC Wireless. الأقرب هو اللي بيفوز في Packet Tracer.
+> لو Laptop ارتبط بـAP غلط، قرّبه من الـAP بتاعه في الـ**Physical** view، واعمل Disconnect ثم Connect من PC Wireless. مكانه على الـlogical canvas مش بيأثر على الإشارة.
 
 **Screenshot:** خد صورة هنا واحتفظ بيها.
 
@@ -2205,6 +2229,8 @@ exit
 في `PC-C1` و`PC-C2` و`PC-C3`: Desktop > IP Configuration > قسم IPv6، اختار **Automatic** (مش DHCP ولا Static)، وبعدها شوف العنوان اللي اتبنى.
 
 **المطلوب تشوف:** كل PC بيوري عنوان IPv6 جوه 2001:db8:10::/64 مبني من الـMAC بتاعه.
+
+> العنوان بييجي مع الـRouter Advertisement الجاي من الـrouter، وده ممكن ياخد لحد عشر دقايق simulation. اضغط Fast Forward Time كذا مرة قبل ما تحكم إنها فشلت. اللابتوبات ممكن هي كمان توري عنوان من نفس الـprefix: الـAP بيمرّر إعلان الـnative VLAN 10 لعملائه. VLAN 20 نفسها مفيهاش أي إعداد IPv6.
 
 **Screenshot:** خد صورة هنا واحتفظ بيها.
 
@@ -2670,7 +2696,7 @@ On Server:    Services > DHCP > Address Table
 
 **المطلوب تشوف:** مفيش سطر helper، والـPC واخد APIPA، ومفيش lease في نطاق 192.168.120.x.
 
-> اللابتوبات بتفضل شغالة في العطل ده لأن الـcontroller هو الـDHCP proxy بتاعهم: طلبهم بيروح للـWLC اللي بيحوّله بنفسه لـ192.168.10.10. عطل الـproxy ده عطل رابع لوحده.
+> لابتوبات إسكندرية كمان مش هتاخد DHCP: مع الـFlexConnect local switching طلبهم بيوصل للـrouter في VLAN 20 زي أي PC سلكي، فمحتاج نفس الـhelper. اللابتوب اللي معاه lease بيفضل بيه لحد ما يجدّده.
 
 **Screenshot:** خد صورة هنا واحتفظ بيها.
 
@@ -2998,9 +3024,14 @@ switchport mode trunk
 switchport trunk native vlan 10
 switchport trunk allowed vlan 10,20
 exit
-interface range fa0/10, fa0/21-22
+interface fa0/10
 switchport mode access
 switchport access vlan 10
+exit
+interface range fa0/21-22
+switchport mode trunk
+switchport trunk native vlan 10
+switchport trunk allowed vlan 10,20
 exit
 interface vlan 10
 ip address 192.168.10.11 255.255.255.0
@@ -3111,8 +3142,9 @@ switchport access vlan 10
 spanning-tree portfast
 exit
 interface range fa0/21-22
-switchport mode access
-switchport access vlan 10
+switchport mode trunk
+switchport trunk native vlan 10
+switchport trunk allowed vlan 10,20
 exit
 interface vlan 10
 ip address 192.168.10.13 255.255.255.0
@@ -3176,8 +3208,9 @@ switchport access vlan 10
 spanning-tree portfast
 exit
 interface fa0/21
-switchport mode access
-switchport access vlan 10
+switchport mode trunk
+switchport trunk native vlan 10
+switchport trunk allowed vlan 10,20
 exit
 interface vlan 10
 ip address 192.168.110.11 255.255.255.0
@@ -3231,8 +3264,9 @@ switchport access vlan 20
 spanning-tree portfast
 exit
 interface fa0/21
-switchport mode access
-switchport access vlan 10
+switchport mode trunk
+switchport trunk native vlan 10
+switchport trunk allowed vlan 10,20
 exit
 interface vlan 10
 ip address 192.168.110.12 255.255.255.0
@@ -3265,8 +3299,10 @@ end
 | العَرَض | السبب الأرجح | الأمر اللي يثبته | الإصلاح |
 |---|---|---|---|
 | PC واخد 169.254.x.x | مفيش رد DHCP واصل للـVLAN بتاعه | `show run interface g0/0.20` على router الفرع | ضيف `ip helper-address 192.168.10.10` الناقص، وبعدها `ipconfig /renew` |
-| AP مش بيسجّل على الـcontroller | VLAN غلط على port الـAP، أو الـcontroller مش متاح في VLAN 10 | tooltip بتاع الـAP، وبعدها `show vlan brief` على الـswitch بتاعه | ظبّط access VLAN على 10؛ وريستارت الـAP بفصل الـpower adapter ورجوعه |
-| Laptop واقف على AP غلط | أقرب فيزيائياً لـAP تاني | WLC MONITOR > Clients | اسحب الـLaptop جنب الـAP بتاعه، واعمل Disconnect ثم Connect من PC Wireless |
+| AP مش بيسجّل على الـcontroller | الـnative VLAN على port الـAP مش 10، أو الـcontroller مش متاح في VLAN 10 | tooltip بتاع الـAP، وبعدها `show interfaces trunk` على الـswitch بتاعه | خلّي native VLAN = 10 على trunk الـAP؛ وريستارت الـAP بفصل الـpower adapter ورجوعه |
+| Laptop واقف على AP غلط | أقرب لـAP تاني في الـPhysical view | وصلة الوايرلس على الـlogical canvas | قرّب الـLaptop من الـAP بتاعه في الـPhysical view، واعمل Disconnect ثم Connect من PC Wireless |
+| Laptop واخد 192.168.10.x بدل VLAN 20 | الـWLAN شغال central switching، وده بيطلع من الـWLC-2504 من غير tag في Packet Tracer | `ipconfig` على الـLaptop، وبعدها تبويب Advanced في الـWLAN | علّم على FlexConnect Local Switching و Local Auth، وخلّي port الـAP يبقى trunk على native VLAN 10 (الخطوتين 8.9 و 8.18) |
+| PC في VLAN 10 من غير عنوان IPv6 | الـRouter Advertisement لسه ما وصلش | `ipv6config` على الـPC | اضغط Fast Forward كذا مرة؛ ولو فضل فاضي اكتب `no ipv6 unicast-routing` وبعدها `ipv6 unicast-routing` على router الفرع ورجّع سطور OSPFv3 |
 | عضو EtherChannel مش مربوط | وضع متضارب أو port مقفول على طرف | `show etherchannel summary` | خلّي LACP active على الطرفين، و`no shutdown` على العضو، وبعدها Fast Forward |
 | VLAN مش واصلة للـrouter | الـport في VLAN غلط، أو الترنك مش مسموح فيه | `show vlan brief` و`show interfaces trunk` | ظبّط access VLAN أو ضيف الـVLAN لقائمة المسموح في الترنك |
 | جار OSPF ناقص | سطر network ناقص أو عنوان مش متطابق | `show ip ospf neighbor` و`show ip ospf interface brief` | رجّع سطر الـnetwork؛ واتأكد إن الطرفين في area 0 |
