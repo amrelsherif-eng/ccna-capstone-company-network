@@ -68,7 +68,7 @@ Every row was checked on the finished file on 2026-12-27. The checks are in `doc
 |---|---|
 | `README.md` | This page |
 | `PROGRESS.md` | The twelve build phases and the ten requirements as a checklist |
-| `docs/design/` | The design specification, English and Arabic, and the project description the design is built from |
+| `docs/design/` | A short design document in English and Arabic (PDF, with its HTML source), and the full specification with every value |
 | `docs/build-book/` | The numbered build book, 208 steps over 12 phases, English and Arabic, with its markdown sources |
 | `packet-tracer/` | The Packet Tracer files, one per phase, named by the phase they finish |
 | `screenshots/` | The proof for each requirement, one folder per phase |
@@ -77,7 +77,7 @@ Every row was checked on the finished file on 2026-12-27. The checks are in `doc
 
 ## The two documents
 
-`docs/design/` holds the design: what the network must contain, every address, every port, every password, and the ten graded requirements with what counts as finished for each one.
+`docs/design/` holds the design. `design-en.pdf` and `design-ar.pdf` explain in four pages what was built and why. `project-description.md` is the full specification: every address, port and lab password, and what counts as finished for each of the ten requirements.
 
 `docs/build-book/` holds the build itself: 208 numbered steps, numbered Phase.Step so a step can be quoted as "3.4" and found again, each with the device, the exact commands or GUI path, and what you should see afterwards. A step that deserves a picture is marked for a screenshot. Three appendices sit at the end: a full per-device configuration block for all nine network devices, a ten-requirement checklist, and a troubleshooting table.
 
