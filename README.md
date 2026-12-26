@@ -7,6 +7,14 @@ The design is fixed before the first cable is placed: addresses, VLANs, ports an
 ## What it demonstrates
 
 - **VLANs and trunking** on five switches: VLAN 10 Management and VLAN 20 Employees, with 802.1Q trunks to the routers.
+
+Company is a two-branch business network built from scratch in Cisco Packet Tracer: a main branch in Cairo, a second branch in Alexandria, three routers tying the two together, and one simulated internet connection hanging off the Cairo edge. This repository is the working record of that build. The network is being configured right now, phase by phase, so the requirements table below says what the design proves and where each item stands today, not a finished result.
+
+The design is fixed before the first cable is placed: addresses, VLANs, ports and passwords all come from one written specification, and the build follows a numbered book of steps that anyone can repeat on their own Packet Tracer. Both documents are in this repository.
+
+## What it demonstrates
+
+- **VLANs and trunking** on five switches: VLAN 10 Management and VLAN 20 Employees, with 802.1Q trunks to the routers.
 - **EtherChannel** between switches, LACP, with matching channel groups on both ends.
 - **Router-on-a-stick** inter-VLAN routing on two branch routers.
 - **DHCP with relay** from one central server for four subnets across both branches.
@@ -47,7 +55,7 @@ Cairo VLAN 10 is 192.168.10.0/24 and VLAN 20 is 192.168.20.0/24; Alexandria VLAN
 
 | # | Requirement | Status |
 |---|---|---|
-| 1 | Basic settings on all routers and switches: hostnames, enable secret, console password, banner, SSH only on VTY, local user, domain name and RSA key | in progress |
+| 1 | Basic settings on all routers and switches: hostnames, enable secret, console password, banner, SSH only on VTY, local user, domain name and RSA key | settings in place, check pending |
 | 2 | VLAN 10 and VLAN 20 in the main branch, trunk to the router, inter-VLAN routing, three PCs in each VLAN | in progress |
 | 3 | Switches in the main branch joined by EtherChannel, PortFast on the PC ports | in progress |
 | 4 | PCs and laptops get their addresses automatically by DHCP | in progress |
@@ -58,7 +66,7 @@ Cairo VLAN 10 is 192.168.10.0/24 and VLAN 20 is 192.168.20.0/24; Alexandria VLAN
 | 9 | One main-branch router connects to the internet, carries the default route, and passes it to the other routers through OSPF | in progress |
 | 10 | Port security on one PC port, and every unused port shut down | in progress |
 
-Every row reads *in progress* because that is where the build is. Each one moves to *done* only when its own verification passes on the finished file, and the evidence for it is a screenshot in `screenshots/`.
+Every row is still open because that is where the build is. Requirement 1's settings are in place on the Phase 2 file and it moves to *done* when its check passes on the final file. Each row moves to *done* only when its own verification passes on the finished file, and the evidence for it is a screenshot in `screenshots/`.
 
 ## Repository layout
 
@@ -70,6 +78,7 @@ Every row reads *in progress* because that is where the build is. Each one moves
 | `docs/build-book/` | The numbered build book, 208 steps over 12 phases, English and Arabic, with its markdown sources |
 | `packet-tracer/` | The Packet Tracer files, one per phase, named by the phase they finish |
 | `screenshots/` | The proof for each requirement, one folder per phase |
+| `docs/build-log/` | What was built in each phase, with the checks that were run |
 
 ## The two documents
 
@@ -83,12 +92,13 @@ The English and Arabic editions carry the same content; the Arabic edition is ri
 
 You need **Cisco Packet Tracer 8.x**. Open the newest `packet-tracer/Company-Phase*.pkt`, or `Company-CCNA-Final.pkt` when the build is complete.
 
-The `.pkt` files are not in the repository yet. The build is in progress and each file is committed when its phase is finished, so the folder holds the naming convention and nothing else for now.
+The newest file today is `packet-tracer/Company-Phase2.pkt`: the full cabling, and the base settings on all nine network devices. `Company-Phase1.pkt` holds the cabling alone. What each file ends with, and how it was checked, is in `docs/build-log/`.
 
-## What is not here yet
+## Where the build stands
 
 This is a build in progress, and the repository says so rather than pretending otherwise:
 
-- No `.pkt` file is committed yet, so nothing here can be opened and run today.
-- No screenshot is committed yet, so no requirement is claimed as done.
+- Two Packet Tracer files are committed: `Company-Phase1.pkt` (cabling) and `Company-Phase2.pkt` (cabling plus base settings on all nine network devices). Open the second one.
+- One screenshot is committed, `screenshots/phase-01/topology-complete.jpg`, the finished cabling of Phase 1.
+- Phase 1 and Phase 2 are ticked in `PROGRESS.md`, with the log in `docs/build-log/phase-1-2.md`. The ten requirements stay unticked until each one's check passes on the final file; requirement 1's settings are already in place on the Phase 2 file.
 - The requirement table, the checklist in `PROGRESS.md` and the phase list are the record of what has been verified, not a plan of what will be claimed later.
