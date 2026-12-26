@@ -2698,3 +2698,577 @@ Save as `Company-FaultDrill-Done.pkt`. You now have the clean final file and the
 
 **You should see:** Three faults, each with a screenshot of the broken state, the proving command, the fix and the working state.
 
+## Appendix A - full configuration of each device (copy-paste blocks)
+
+Each block is the complete end state of that device, in the order it is built across the phases. Paste a block into a device that is still at its default configuration; if the device already has part of it, paste only what is missing.
+
+### Cairo-R1 (router, edge)
+
+```
+enable
+configure terminal
+hostname Cairo-R1
+enable secret Class@123
+service password-encryption
+banner motd # Authorized access only. Company network. #
+username admin privilege 15 secret Admin@123
+ip domain-name company.com
+crypto key generate rsa
+1024
+ip ssh version 2
+line console 0
+password Console@123
+login
+logging synchronous
+exit
+line vty 0 4
+login local
+transport input ssh
+exit
+configure terminal
+interface g0/0
+ip address 192.168.250.9 255.255.255.252
+ip nat outside
+ipv6 address 2001:db8:250:3::1/64
+no shutdown
+exit
+interface g0/1
+ip address 192.168.250.1 255.255.255.252
+ip nat inside
+ipv6 address 2001:db8:250:1::1/64
+ipv6 ospf 1 area 0
+no shutdown
+exit
+interface loopback 0
+ip address 192.168.255.1 255.255.255.255
+exit
+interface g0/2
+shutdown
+exit
+ip route 0.0.0.0 0.0.0.0 192.168.250.10
+access-list 1 permit 192.168.0.0 0.0.255.255
+ip nat inside source list 1 interface g0/0 overload
+router ospf 1
+router-id 192.168.255.1
+network 192.168.250.0 0.0.0.3 area 0
+network 192.168.255.1 0.0.0.0 area 0
+passive-interface loopback 0
+default-information originate
+exit
+ipv6 unicast-routing
+ipv6 router ospf 1
+router-id 192.168.255.1
+exit
+end
+```
+
+### Cairo-R2 (router, branch)
+
+```
+enable
+configure terminal
+hostname Cairo-R2
+enable secret Class@123
+service password-encryption
+banner motd # Authorized access only. Company network. #
+username admin privilege 15 secret Admin@123
+ip domain-name company.com
+crypto key generate rsa
+1024
+ip ssh version 2
+line console 0
+password Console@123
+login
+logging synchronous
+exit
+line vty 0 4
+login local
+transport input ssh
+exit
+configure terminal
+interface g0/0
+no ip address
+no shutdown
+exit
+interface g0/0.10
+encapsulation dot1q 10
+ip address 192.168.10.1 255.255.255.0
+ipv6 address 2001:db8:10::1/64
+ipv6 ospf 1 area 0
+no shutdown
+exit
+interface g0/0.20
+encapsulation dot1q 20
+ip address 192.168.20.1 255.255.255.0
+ip helper-address 192.168.10.10
+no shutdown
+exit
+interface g0/1
+ip address 192.168.250.2 255.255.255.252
+ipv6 address 2001:db8:250:1::2/64
+ipv6 ospf 1 area 0
+no shutdown
+exit
+interface g0/2
+ip address 192.168.250.5 255.255.255.252
+ipv6 address 2001:db8:250:2::1/64
+ipv6 ospf 1 area 0
+no shutdown
+exit
+interface loopback 0
+ip address 192.168.255.2 255.255.255.255
+exit
+router ospf 1
+router-id 192.168.255.2
+network 192.168.250.0 0.0.0.3 area 0
+network 192.168.250.4 0.0.0.3 area 0
+network 192.168.10.0 0.0.0.255 area 0
+network 192.168.20.0 0.0.0.255 area 0
+network 192.168.255.2 0.0.0.0 area 0
+passive-interface g0/0.10
+passive-interface g0/0.20
+passive-interface loopback 0
+exit
+ipv6 unicast-routing
+ipv6 router ospf 1
+router-id 192.168.255.2
+passive-interface g0/0.10
+exit
+end
+```
+
+### Alex-R1 (router, second branch)
+
+```
+enable
+configure terminal
+hostname Alex-R1
+enable secret Class@123
+service password-encryption
+banner motd # Authorized access only. Company network. #
+username admin privilege 15 secret Admin@123
+ip domain-name company.com
+crypto key generate rsa
+1024
+ip ssh version 2
+line console 0
+password Console@123
+login
+logging synchronous
+exit
+line vty 0 4
+login local
+transport input ssh
+exit
+configure terminal
+interface g0/0
+no ip address
+no shutdown
+exit
+interface g0/0.10
+encapsulation dot1q 10
+ip address 192.168.110.1 255.255.255.0
+ipv6 address 2001:db8:110::1/64
+ipv6 ospf 1 area 0
+ip helper-address 192.168.10.10
+no shutdown
+exit
+interface g0/0.20
+encapsulation dot1q 20
+ip address 192.168.120.1 255.255.255.0
+ip helper-address 192.168.10.10
+no shutdown
+exit
+interface g0/1
+ip address 192.168.250.6 255.255.255.252
+ipv6 address 2001:db8:250:2::2/64
+ipv6 ospf 1 area 0
+no shutdown
+exit
+interface loopback 0
+ip address 192.168.255.3 255.255.255.255
+exit
+interface g0/2
+shutdown
+exit
+router ospf 1
+router-id 192.168.255.3
+network 192.168.250.4 0.0.0.3 area 0
+network 192.168.110.0 0.0.0.255 area 0
+network 192.168.120.0 0.0.0.255 area 0
+network 192.168.255.3 0.0.0.0 area 0
+passive-interface g0/0.10
+passive-interface g0/0.20
+passive-interface loopback 0
+exit
+ipv6 unicast-routing
+ipv6 router ospf 1
+router-id 192.168.255.3
+passive-interface g0/0.10
+exit
+end
+```
+
+### ISP (router, simulated Internet)
+
+```
+enable
+configure terminal
+hostname ISP
+enable secret Class@123
+service password-encryption
+banner motd # Authorized access only. Company network. #
+username admin privilege 15 secret Admin@123
+ip domain-name company.com
+crypto key generate rsa
+1024
+ip ssh version 2
+line console 0
+password Console@123
+login
+logging synchronous
+exit
+line vty 0 4
+login local
+transport input ssh
+exit
+configure terminal
+interface g0/0
+ip address 192.168.250.10 255.255.255.252
+ipv6 address 2001:db8:250:3::2/64
+no shutdown
+exit
+interface loopback 0
+ip address 8.8.8.8 255.255.255.255
+exit
+interface range g0/1-2
+shutdown
+exit
+end
+```
+
+### SW-C1 (switch, Cairo distribution)
+
+```
+enable
+configure terminal
+hostname SW-C1
+enable secret Class@123
+service password-encryption
+banner motd # Authorized access only. Company network. #
+username admin privilege 15 secret Admin@123
+ip domain-name company.com
+crypto key generate rsa
+1024
+ip ssh version 2
+line console 0
+password Console@123
+login
+logging synchronous
+exit
+line vty 0 15
+login local
+transport input ssh
+exit
+configure terminal
+vlan 10
+name Management
+vlan 20
+name Employees
+exit
+interface range fa0/1-2
+switchport mode trunk
+switchport trunk native vlan 1
+switchport trunk allowed vlan 10,20
+channel-group 1 mode active
+exit
+interface range fa0/3-4
+switchport mode trunk
+switchport trunk native vlan 1
+switchport trunk allowed vlan 10,20
+channel-group 2 mode active
+exit
+interface g0/1
+switchport mode trunk
+switchport trunk native vlan 1
+switchport trunk allowed vlan 10,20
+exit
+interface fa0/11
+switchport mode trunk
+switchport trunk native vlan 10
+switchport trunk allowed vlan 10,20
+exit
+interface range fa0/10, fa0/21-22
+switchport mode access
+switchport access vlan 10
+exit
+interface vlan 10
+ip address 192.168.10.11 255.255.255.0
+no shutdown
+exit
+ip default-gateway 192.168.10.1
+interface range fa0/5-9, fa0/12-20, fa0/23-24, g0/2
+shutdown
+exit
+end
+```
+
+### SW-C2 (switch, Cairo access)
+
+```
+enable
+configure terminal
+hostname SW-C2
+enable secret Class@123
+service password-encryption
+banner motd # Authorized access only. Company network. #
+username admin privilege 15 secret Admin@123
+ip domain-name company.com
+crypto key generate rsa
+1024
+ip ssh version 2
+line console 0
+password Console@123
+login
+logging synchronous
+exit
+line vty 0 15
+login local
+transport input ssh
+exit
+configure terminal
+vlan 10
+name Management
+vlan 20
+name Employees
+exit
+interface range fa0/1-2
+switchport mode trunk
+switchport trunk native vlan 1
+switchport trunk allowed vlan 10,20
+channel-group 1 mode active
+exit
+interface range fa0/6-8
+switchport mode access
+switchport access vlan 20
+spanning-tree portfast
+exit
+interface fa0/8
+switchport port-security
+switchport port-security maximum 1
+switchport port-security mac-address sticky
+switchport port-security violation shutdown
+exit
+interface vlan 10
+ip address 192.168.10.12 255.255.255.0
+no shutdown
+exit
+ip default-gateway 192.168.10.1
+interface range fa0/3-5, fa0/9-24, g0/1-2
+shutdown
+exit
+end
+```
+
+### SW-C3 (switch, Cairo access)
+
+```
+enable
+configure terminal
+hostname SW-C3
+enable secret Class@123
+service password-encryption
+banner motd # Authorized access only. Company network. #
+username admin privilege 15 secret Admin@123
+ip domain-name company.com
+crypto key generate rsa
+1024
+ip ssh version 2
+line console 0
+password Console@123
+login
+logging synchronous
+exit
+line vty 0 15
+login local
+transport input ssh
+exit
+configure terminal
+vlan 10
+name Management
+vlan 20
+name Employees
+exit
+interface range fa0/1-2
+switchport mode trunk
+switchport trunk native vlan 1
+switchport trunk allowed vlan 10,20
+channel-group 2 mode active
+exit
+interface range fa0/6-8
+switchport mode access
+switchport access vlan 10
+spanning-tree portfast
+exit
+interface range fa0/21-22
+switchport mode access
+switchport access vlan 10
+exit
+interface vlan 10
+ip address 192.168.10.13 255.255.255.0
+no shutdown
+exit
+ip default-gateway 192.168.10.1
+interface range fa0/3-5, fa0/9-20, fa0/23-24, g0/1-2
+shutdown
+exit
+end
+```
+
+### SW-A1 (switch, Alexandria distribution)
+
+```
+enable
+configure terminal
+hostname SW-A1
+enable secret Class@123
+service password-encryption
+banner motd # Authorized access only. Company network. #
+username admin privilege 15 secret Admin@123
+ip domain-name company.com
+crypto key generate rsa
+1024
+ip ssh version 2
+line console 0
+password Console@123
+login
+logging synchronous
+exit
+line vty 0 15
+login local
+transport input ssh
+exit
+configure terminal
+vlan 10
+name Management
+vlan 20
+name Employees
+exit
+interface range fa0/1-2
+switchport mode trunk
+switchport trunk native vlan 1
+switchport trunk allowed vlan 10,20
+channel-group 3 mode active
+exit
+interface g0/1
+switchport mode trunk
+switchport trunk native vlan 1
+switchport trunk allowed vlan 10,20
+exit
+interface fa0/11
+switchport mode trunk
+switchport trunk native vlan 10
+switchport trunk allowed vlan 10,20
+exit
+interface range fa0/6-7
+switchport mode access
+switchport access vlan 10
+spanning-tree portfast
+exit
+interface fa0/21
+switchport mode access
+switchport access vlan 10
+exit
+interface vlan 10
+ip address 192.168.110.11 255.255.255.0
+no shutdown
+exit
+ip default-gateway 192.168.110.1
+interface range fa0/3-5, fa0/8-10, fa0/12-20, fa0/22-24, g0/2
+shutdown
+exit
+end
+```
+
+### SW-A2 (switch, Alexandria access)
+
+```
+enable
+configure terminal
+hostname SW-A2
+enable secret Class@123
+service password-encryption
+banner motd # Authorized access only. Company network. #
+username admin privilege 15 secret Admin@123
+ip domain-name company.com
+crypto key generate rsa
+1024
+ip ssh version 2
+line console 0
+password Console@123
+login
+logging synchronous
+exit
+line vty 0 15
+login local
+transport input ssh
+exit
+configure terminal
+vlan 10
+name Management
+vlan 20
+name Employees
+exit
+interface range fa0/1-2
+switchport mode trunk
+switchport trunk native vlan 1
+switchport trunk allowed vlan 10,20
+channel-group 3 mode active
+exit
+interface range fa0/6-7
+switchport mode access
+switchport access vlan 20
+spanning-tree portfast
+exit
+interface fa0/21
+switchport mode access
+switchport access vlan 10
+exit
+interface vlan 10
+ip address 192.168.110.12 255.255.255.0
+no shutdown
+exit
+ip default-gateway 192.168.110.1
+interface range fa0/3-5, fa0/8-20, fa0/22-24, g0/1-2
+shutdown
+exit
+end
+```
+
+## Appendix B - the ten-requirement checklist
+
+| Requirement | Steps that build it | Proof it works |
+|---|---|---|
+| 1 Basic settings | 2.1 to 2.9, then 5.12 and 11.11 | SSH login works on a switch and a router, Telnet refused, key present on all nine devices |
+| 2 VLANs and inter-VLAN routing | 3.1 to 3.29, 4.1 to 4.8, 11.1 | VLAN 10 and 20 populated, four subinterfaces up, cross-VLAN ping answers |
+| 3 EtherChannel and PortFast | 3.2, 3.3, 3.8, 3.12, 3.18, 3.24, 11.8 | Po1, Po2, Po3 SU with two members, PortFast only on PC ports |
+| 4 DHCP | 7.1 to 7.15, 11.6 | Every wired PC and laptop holds an address from its own pool; PC-C1 (VLAN 10) and PC-A3 (VLAN 20) answer a ping from a wired PC in step 7.15, and the server lease table lists both |
+| 5 DNS and HTTP | 7.7 to 7.9, 11.5 | The page opens by name from both branches |
+| 6 Wireless | 8.1 to 8.28, 11.6 | 4 APs registered in Cairo, 2 in Alexandria, each laptop on its own AP |
+| 7 IPv6 on VLAN 10 | 9.1 to 9.17, 11.10 | SLAAC address on the VLAN 10 PCs, gateway and cross-branch pings answer |
+| 8 OSPF | 6.6 to 6.9, 11.7 | Two neighbours FULL on Cairo-R2, one on each edge, Router ID 192.168.255.x |
+| 9 Default route and Internet | 6.1 to 6.5, 6.7, 11.4 | O*E2 default on both inner routers, ping 8.8.8.8 answers, NAT table shows the translation |
+| 10 Port security and shut ports | 10.1 to 10.11, 11.9 | Fa0/8 Secure-up with one sticky MAC, all unused ports down |
+
+## Appendix C - troubleshooting
+
+| Symptom | Likely cause | Command that confirms it | Fix |
+|---|---|---|---|
+| A PC shows 169.254.x.x | No DHCP reply reaches its VLAN | `show run interface g0/0.20` on the branch router | Add the missing `ip helper-address 192.168.10.10`, then `ipconfig /renew` |
+| An AP never registers on the controller | Wrong VLAN on the AP port, or the controller is not reachable in VLAN 10 | AP tooltip, then `show vlan brief` on its switch | Fix the access VLAN to 10; reboot the AP by unplugging and replugging its power adapter |
+| A laptop is on the wrong AP | It is physically closer to another AP | WLC MONITOR > Clients | Drag the laptop next to its own AP, disconnect and reconnect in PC Wireless |
+| An EtherChannel member is not bundled | Mismatched mode or a shut port on one side | `show etherchannel summary` | Match LACP active on both sides, `no shutdown` on the member, then Fast Forward |
+| A VLAN does not reach the router | Port in the wrong VLAN, or the trunk does not allow it | `show vlan brief`, `show interfaces trunk` | Fix the access VLAN or add the VLAN to the trunk allowed list |
+| An OSPF neighbour is missing | Missing network statement or an address mismatch | `show ip ospf neighbor`, `show ip ospf interface brief` | Re-add the network statement; check both ends are in area 0 |
+| The website fails by name but works by address | DNS record missing or the PC has the wrong DNS server | `ping www.company.com`, `ipconfig /all` | Re-add the A record; confirm the DHCP pool DNS is 192.168.10.10 |
+| A port is err-disabled | Port security violation | `show interfaces status`, `show port-security interface fa0/8` | Remove the unknown device, `shutdown` then `no shutdown` on the port |
