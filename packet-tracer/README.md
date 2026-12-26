@@ -12,4 +12,14 @@ One file per finished phase, saved from Cisco Packet Tracer 8.x. The name says w
 
 The rule: the file named after a phase is committed only when that phase's last step passes. No file here is a work in progress, and the newest file is the one to open.
 
-Nothing is committed yet. The build is in progress.
+Committed so far:
+
+| File | Ends with | Log |
+|---|---|---|
+| `Company-Phase1.pkt` | 34 devices placed and named, 30 copper cables, every link up | `docs/build-log/phase-1-2.md` |
+| `Company-Phase2.pkt` | The same, plus the base settings on all nine network devices | `docs/build-log/phase-1-2.md` |
+| `Company-Phase3.pkt` | The same, plus VLAN 10 and 20, the three EtherChannels, the trunks, the access ports, PortFast and the five management SVIs | `docs/build-log/phase-3.md` |
+| `Company-Phase4.pkt` | The same, plus router-on-a-stick on Cairo-R2 and Alex-R1: four VLAN subinterfaces, both VLAN networks connected on each router | `docs/build-log/phase-4-5.md` |
+| `Company-Phase5.pkt` | The same, plus the three /30 WAN links and the four loopbacks, every link answering a ping | `docs/build-log/phase-4-5.md` |
+| `Company-Phase6.pkt` | The same, plus OSPF area 0 on all three routers, the static default route on Cairo-R1 and NAT overload | `docs/build-log/phase-6.md` |
+| `Company-Phase7.pkt` | The same, plus the server with DHCP, DNS and HTTP, the two relays, and all ten wired PCs on their leases. The two controller ports are shut on this file | `docs/build-log/phase-7.md` |

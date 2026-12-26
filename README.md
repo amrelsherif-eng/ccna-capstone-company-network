@@ -47,18 +47,18 @@ Cairo VLAN 10 is 192.168.10.0/24 and VLAN 20 is 192.168.20.0/24; Alexandria VLAN
 
 | # | Requirement | Status |
 |---|---|---|
-| 1 | Basic settings on all routers and switches: hostnames, enable secret, console password, banner, SSH only on VTY, local user, domain name and RSA key | in progress |
-| 2 | VLAN 10 and VLAN 20 in the main branch, trunk to the router, inter-VLAN routing, three PCs in each VLAN | in progress |
-| 3 | Switches in the main branch joined by EtherChannel, PortFast on the PC ports | in progress |
-| 4 | PCs and laptops get their addresses automatically by DHCP | in progress |
-| 5 | DNS and HTTP on the server; the website opens by name, not by address | in progress |
+| 1 | Basic settings on all routers and switches: hostnames, enable secret, console password, banner, SSH only on VTY, local user, domain name and RSA key | settings in place, check pending |
+| 2 | VLAN 10 and VLAN 20 in the main branch, trunk to the router, inter-VLAN routing, three PCs in each VLAN | in place: three PCs per Cairo VLAN on DHCP leases, and a VLAN 10 PC reaches a VLAN 20 PC; check pending |
+| 3 | Switches in the main branch joined by EtherChannel, PortFast on the PC ports | in place, check pending |
+| 4 | PCs and laptops get their addresses automatically by DHCP | all ten wired PCs on correct leases; the laptops wait for Phase 8 |
+| 5 | DNS and HTTP on the server; the website opens by name, not by address | in place, opened by name from both branches; check pending |
 | 6 | A WLC in each branch, every AP joined to it, the SSID with WPA2, one laptop per AP, APs working from the controller and not standalone | in progress |
 | 7 | IPv6 on VLAN 10: router subinterface, IPv6 routing, PCs by SLAAC, proved with ping | in progress |
-| 8 | OSPF between the three routers, loopback as router-id | in progress |
-| 9 | One main-branch router connects to the internet, carries the default route, and passes it to the other routers through OSPF | in progress |
+| 8 | OSPF between the three routers, loopback as router-id | in place, check pending |
+| 9 | One main-branch router connects to the internet, carries the default route, and passes it to the other routers through OSPF | in place, and a PC reached 8.8.8.8 through NAT overload; check pending |
 | 10 | Port security on one PC port, and every unused port shut down | in progress |
 
-Every row reads *in progress* because that is where the build is. Each one moves to *done* only when its own verification passes on the finished file, and the evidence for it is a screenshot in `screenshots/`.
+Every row is still open because that is where the build is. Requirement 1's settings are in place on the Phase 2 file, requirement 3's EtherChannel and PortFast on the Phase 3 file, requirements 8 and 9's routing on the Phase 6 file, and requirements 2, 4 and 5's services on the Phase 7 file, where the PCs took DHCP leases and NAT carried a ping to 8.8.8.8. Each row moves to *done* when its own check passes on the final file. Each row moves to *done* only when its own verification passes on the finished file, and the evidence for it is a screenshot in `screenshots/`.
 
 ## Repository layout
 
@@ -70,6 +70,7 @@ Every row reads *in progress* because that is where the build is. Each one moves
 | `docs/build-book/` | The numbered build book, 208 steps over 12 phases, English and Arabic, with its markdown sources |
 | `packet-tracer/` | The Packet Tracer files, one per phase, named by the phase they finish |
 | `screenshots/` | The proof for each requirement, one folder per phase |
+| `docs/build-log/` | What was built in each phase, with the checks that were run |
 
 ## The two documents
 
@@ -83,12 +84,19 @@ The English and Arabic editions carry the same content; the Arabic edition is ri
 
 You need **Cisco Packet Tracer 8.x**. Open the newest `packet-tracer/Company-Phase*.pkt`, or `Company-CCNA-Final.pkt` when the build is complete.
 
-The `.pkt` files are not in the repository yet. The build is in progress and each file is committed when its phase is finished, so the folder holds the naming convention and nothing else for now.
+The newest file today is `packet-tracer/Company-Phase7.pkt`: everything through OSPF and NAT, plus the server with DHCP, DNS and HTTP, the two relays, and all ten wired PCs holding leases. Each earlier file ends one phase sooner, so `Company-Phase1.pkt` holds the cabling alone and `Company-Phase6.pkt` everything except the server and the PCs. On this file the two controller ports are shut, for the reason in the troubleshooting notes below. What each file ends with, and how it was checked, is in `docs/build-log/`.
 
-## What is not here yet
+## Where the build stands
 
 This is a build in progress, and the repository says so rather than pretending otherwise:
 
-- No `.pkt` file is committed yet, so nothing here can be opened and run today.
-- No screenshot is committed yet, so no requirement is claimed as done.
+- Seven Packet Tracer files are committed, one per finished phase: `Company-Phase1.pkt` (cabling), `Company-Phase2.pkt` (base settings), `Company-Phase3.pkt` (the switching layer), `Company-Phase4.pkt` (router-on-a-stick), `Company-Phase5.pkt` (the WAN links and loopbacks), `Company-Phase6.pkt` (OSPF, the default route and NAT overload) and `Company-Phase7.pkt` (the server, DHCP, DNS, HTTP and the wired PCs). Open the seventh one.
+- Six screenshots are committed: `screenshots/phase-01/topology-complete.jpg` for the finished cabling of Phase 1, and five in `screenshots/phase-07/` for the DHCP leases on three PCs and the site open by name from both branches.
+- Phases 1 to 7 are ticked in `PROGRESS.md`, with the logs in `docs/build-log/phase-1-2.md`, `docs/build-log/phase-3.md`, `docs/build-log/phase-4-5.md`, `docs/build-log/phase-6.md` and `docs/build-log/phase-7.md`. The ten requirements stay unticked until each one's check passes on the final file; requirement 1's settings are in place on the Phase 2 file, requirement 3's on the Phase 3 file, requirements 8 and 9's on the Phase 6 file, and requirements 2, 4 and 5's services on the Phase 7 file.
 - The requirement table, the checklist in `PROGRESS.md` and the phase list are the record of what has been verified, not a plan of what will be claimed later.
+
+## Troubleshooting notes
+
+**Both WLC-2504 controllers answered DHCP in VLAN 10.** Each controller sits on a trunk whose native VLAN is 10, and both were replying to DHCP broadcasts in VLAN 10 with 192.168.1.x addresses. A client that heard a controller before it heard the server took the wrong address, which is what broke VLAN 10 during Phase 7. The temporary fix is to shut the two controller ports, SW-C1 Fa0/11 and SW-A1 Fa0/11, and bring them back one at a time in Phase 8 as each controller is configured properly. On every file from Phase 7 until then, those two ports read disabled in `show interfaces status`; that is deliberate, not a broken link.
+
+**The `@` character in the passwords.** On an Arabic keyboard layout the `@` is easy to mistype, and a mistyped password fails at the login rather than at the command that set it. Paste the passwords from the design document instead of typing them.
