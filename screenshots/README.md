@@ -40,3 +40,4 @@ The build book marks each step that deserves a picture. What is here:
 | `phase-11/11.8-etherchannel-and-trunks-on-sw-c1.jpg`, `11.8-etherchannel-and-portfast-on-sw-a1.jpg` | Po1, Po2 and Po3 up with two members each, PortFast on a PC port |
 | `phase-11/11.9-port-security-on-sw-c2.jpg`, `11.9-unused-ports-disabled-on-sw-c1.jpg` | Fa0/8 Secure-up with one sticky address, unused ports disabled |
 | `phase-11/11.11-ssh-works-telnet-refused.jpg` | SSH accepted and Telnet closed on SW-C1 and Cairo-R2 |
+| `phase-11/final-topology.png` | The final canvas: both branches, VLAN groups, Wi-Fi zones and addressing notes |

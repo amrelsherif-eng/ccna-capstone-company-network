@@ -21,6 +21,10 @@ The table was run just before two last changes to the file: the startup configur
 
 Every router and switch now carries a startup configuration. After **Save Configuration** on both controllers, all devices were power cycled: the whole network came back, and LAP-A2 reached 8.8.8.8 and the site by name. Without that save the controllers return to factory settings.
 
+## Canvas
+
+The final file has a designed background with the branch, VLAN, Wi-Fi and addressing notes, and some devices were moved on the canvas to fit it. No device setting changed. After reopening it, every link came up and all six laptops joined their own access point.
+
 ## Not covered
 
 Phase 12, the fault drill, has not been run. The MONITOR > Clients page of the controller does not exist in Packet Tracer.
