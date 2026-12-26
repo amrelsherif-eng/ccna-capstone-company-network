@@ -2,7 +2,7 @@
 
 Company is a two-branch business network built from scratch in Cisco Packet Tracer: a main branch in Cairo, a second branch in Alexandria, three routers tying the two together, and one simulated internet connection hanging off the Cairo edge. This repository is the working record of that build. The network is finished: all ten requirements passed their checks on the final file on 2026-12-27.
 
-![The finished topology, with every link up and each laptop joined to its own access point](screenshots/phase-08/8.28-topology-each-laptop-on-its-own-ap.jpg)
+![The finished topology, with every link up and each laptop joined to its own access point](screenshots/phase-11/final-topology.png)
 
 The design is fixed before the first cable is placed: addresses, VLANs, ports and passwords all come from one written specification, and the build follows a numbered book of steps that anyone can repeat on their own Packet Tracer. Both documents are in this repository.
 
