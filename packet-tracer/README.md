@@ -22,3 +22,4 @@ Committed so far:
 | `Company-Phase4.pkt` | The same, plus router-on-a-stick on Cairo-R2 and Alex-R1: four VLAN subinterfaces, both VLAN networks connected on each router | `docs/build-log/phase-4-5.md` |
 | `Company-Phase5.pkt` | The same, plus the three /30 WAN links and the four loopbacks, every link answering a ping | `docs/build-log/phase-4-5.md` |
 | `Company-Phase6.pkt` | The same, plus OSPF area 0 on all three routers, the static default route on Cairo-R1 and NAT overload | `docs/build-log/phase-6.md` |
+| `Company-Phase7.pkt` | The same, plus the server with DHCP, DNS and HTTP, the two relays, and all ten wired PCs on their leases. The two controller ports are shut on this file | `docs/build-log/phase-7.md` |
