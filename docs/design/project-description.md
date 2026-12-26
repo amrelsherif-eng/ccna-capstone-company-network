@@ -1,27 +1,27 @@
 # CCNA Project - Idea 1 "Company"
-## Complete project description for producing the build plan in Cisco Packet Tracer
+## Full specification of the network built in Cisco Packet Tracer
 
-**What this document is.** A complete, self-contained description of one network that has to be built in Cisco Packet Tracer: the scenario, every device, every cable, every address, every password, the ten graded requirements, and what counts as finished for each one. It contains no build order and no step numbering for the build itself.
+**What this document is.** A complete, self-contained description of one network built in Cisco Packet Tracer: the scenario, every device, every cable, every address, every password, the ten graded requirements, and what counts as finished for each one. It contains no build order and no step numbering for the build itself.
 
-**What this document is not.** It is not the execution plan. Producing that plan is the job of the reader (section 10 says exactly what to produce and in what shape).
+**What this document is not.** It is not the build guide. The steps, in order, are in `docs/build-book/`, and the reasons behind the design are in `design-en.pdf` and `design-ar.pdf`.
 
-**Reader assumption.** Zero prior context. Nothing outside this document is needed, and nothing outside it may be assumed. Every name, address, password and port number used in the plan must come from here.
+**Reference values.** Every name, address, password and port number used in the project is listed here. The passwords are lab values, used only in this Packet Tracer file.
 
 ---
 
 ## 1. Environment and fixed constraints
 
-The build target is **Cisco Packet Tracer** (built and tested on 9.0.1). The following behaviours are known and the plan must respect them:
+The build target is **Cisco Packet Tracer** (built and tested on 9.0.1). The following behaviours are known and shaped the design:
 
 1. **Access points must be the lightweight model.** The device to place is **LAP-PT**. The ordinary Access-Point-PT device never joins a controller, so it cannot satisfy the wireless requirement.
 2. **A lightweight AP has no configuration of its own.** It gets its address by DHCP from the management VLAN pool, then finds the controller by broadcast discovery on that same subnet. The controller's management address therefore has to sit inside the branch management VLAN.
 3. **The Packet Tracer DHCP server has no per-MAC reservation.** On a Server-PT the DHCP service offers a pool name, a default gateway, a DNS server, a start address, a mask and a maximum user count only. Addresses must be kept apart by choosing pool ranges that exclude every fixed address.
-4. **The wireless controller is configured through its GUI**, in a browser, not by CLI: management interface, dynamic interfaces, WLANs, access-point association, and a clients page that shows which client is on which AP.
+4. **The wireless controller is configured through its GUI**, in a browser, not by CLI: management interface, dynamic interfaces, WLANs, and access-point association. The clients page is not supported in Packet Tracer, so the wireless links on the canvas show which laptop is on which AP.
 5. **Router model is 2911** with interfaces G0/0, G0/1, G0/2. **Switch model is 2960-24TT** with Fa0/1 to Fa0/24 plus G0/1 and G0/2.
 6. **`show interfaces status` exists on the switches but not on the 2911 routers.** On routers the port-state check is `show ip interface brief`.
 7. **A laptop joins the AP with the strongest signal**, and the distance is measured in the Physical view. Where the icon sits on the logical canvas does not matter.
 8. **There is no real Internet.** The Internet is simulated by one extra router running a loopback of 8.8.8.8/32.
-9. **Anything version-dependent is an assumption, not a fact.** If the user's Packet Tracer labels a controller port or a controller menu differently from the wording in this document, the plan must say so explicitly and give the equivalent, instead of inventing a value. Known version-sensitive points: the physical port name on the WLC 2504, the exact tab names inside the WLC GUI, and whether the switch model available is the 2960 or a 3560.
+9. **Anything version-dependent is an assumption, not a fact.** Another Packet Tracer version may label a controller port or menu differently from this document. Known version-sensitive points: the physical port name on the WLC 2504, the exact tab names inside the WLC GUI, and whether the switch model available is the 2960 or a 3560.
 
 **Hard scope rules.** No extra devices, no extra VLANs, no extra subnets, no changed addresses, no Telnet anywhere, no IPv6 on VLAN 20, no IPv6 on the loopbacks, and no routing protocol on the ISP link.
 
@@ -106,7 +106,7 @@ The three branch routers form a chain: **Cairo-R1 - Cairo-R2 - Alex-R1**. The IS
 
 ---
 
-## 5. Addressing scheme (fixed; the plan must not change a single value)
+## 5. Addressing scheme (fixed)
 
 ### 5.1 IPv4 subnets
 
@@ -123,7 +123,7 @@ The three branch routers form a chain: **Cairo-R1 - Cairo-R2 - Alex-R1**. The IS
 | 9 | Loopback Cairo-R2 | 192.168.255.2 | /32 | 255.255.255.255 | - | - | host route, OSPF router-id |
 | 10 | Loopback Alex-R1 | 192.168.255.3 | /32 | 255.255.255.255 | - | - | host route, OSPF router-id |
 
-Subdivision logic, so the plan can explain it: the third octet carries both the site and the VLAN (Cairo 10 and 20, Alexandria 110 and 120), the WAN links live in 192.168.250.x, the loopbacks in 192.168.255.x. VLAN segments are /24, point-to-point links /30, loopbacks /32.
+Subdivision logic: the third octet carries both the site and the VLAN (Cairo 10 and 20, Alexandria 110 and 120), the WAN links live in 192.168.250.x, the loopbacks in 192.168.255.x. VLAN segments are /24, point-to-point links /30, loopbacks /32.
 
 ### 5.2 IPv6 (VLAN 10 only, plus the three router-to-router links)
 
@@ -173,7 +173,7 @@ Domain name for every scope: **company.com**. Every scope starts at .101, above 
 
 ## 6. What must exist on each device (values, not order)
 
-This section states the end state. It is not a build order; the plan decides the order, subject to the rule in section 10 that every phase's verification must be able to pass with only what has been configured up to that point.
+This section states the end state. It is not a build order; the build book gives the order.
 
 ### 6.1 Basic settings on the four routers and the five switches
 
@@ -319,7 +319,7 @@ Laptop-to-AP pairing that must hold at the end: LAP-C1 on AP-C1, LAP-C2 on AP-C2
 | 3 EtherChannel and PortFast | Po1, Po2, Po3 up with two bundled members each; PortFast on PC ports only | `show etherchannel summary`; `show spanning-tree interface fa0/6 detail` | All channels SU with 2 members; PortFast enabled on PC ports |
 | 4 DHCP | Every PC, laptop and AP has an address from the correct scope, with the DNS server 192.168.10.10 | `ipconfig` on a PC in each VLAN; the server's DHCP address table | Address inside the right range, correct gateway and DNS |
 | 5 DNS and HTTP | The site opens by name from both branches | Browser to http://www.company.com from a Cairo PC and an Alexandria PC; `ping www.company.com` | Page loads by name; ping answers 192.168.10.10 |
-| 6 Wireless | 4 APs associated in Cairo, 2 in Alexandria; laptops on Company-WiFi with WPA2; each laptop on its own AP | Controller access-point page; controller clients page; laptop `ipconfig` | All APs associated; each laptop listed under its own AP; laptop address in the VLAN 20 range |
+| 6 Wireless | 4 APs associated in Cairo, 2 in Alexandria; laptops on Company-WiFi with WPA2; each laptop on its own AP | Controller All APs page; wireless links on the canvas; laptop `ipconfig` | All APs associated; each laptop linked to its own AP; laptop address in the VLAN 20 range |
 | 7 IPv6 on VLAN 10 | Router subinterfaces have IPv6, PCs build addresses by SLAAC, ping works | `ipconfig /all` on a VLAN 10 PC; `ping` the gateway and another VLAN 10 PC; `show ipv6 interface g0/0.10` | Address inside the branch /64, gateway reachable, ping answers |
 | 8 OSPF | Three routers fully adjacent, router-id from the loopback, all LAN prefixes advertised | `show ip ospf neighbor`; `show ip protocols`; `show ip route ospf` | Two neighbors on Cairo-R2, one on each edge router, all FULL; Router ID 192.168.255.x; far prefixes present |
 | 9 Default route to the Internet | Cairo-R1 has the static default and advertises it; the other routers hold it as external | `show ip route ospf` on Cairo-R2 and Alex-R1; `ping 8.8.8.8` from a PC; `show ip nat translations` on Cairo-R1 | O*E2 0.0.0.0/0 present on both; ping answers; translation entry visible |
@@ -329,37 +329,8 @@ Laptop-to-AP pairing that must hold at the end: LAP-C1 on AP-C1, LAP-C2 on AP-C2
 
 ## 8. Optional extra layer (beyond the ten requirements)
 
-If the plan includes it, it comes after everything above works, and it uses a **copy** of the finished file so the clean version stays intact. Three faults, each recorded as: layer, symptom a user would report, the command that proves it, the fix, the proof it is back.
+This layer comes after everything above works, and it uses a **copy** of the finished file so the clean version stays intact. Three faults, each recorded as: layer, symptom a user would report, the command that proves it, the fix, the proof it is back.
 
 1. **Both EtherChannel members shut down (Layer 2).** Shut SW-C2 Fa0/1 and Fa0/2. Symptom: PC-C4 to PC-C6 lose the network while SW-C3 is fine. Proof: `show etherchannel summary` shows Po1 as SD with both members flagged D, and `show interfaces fa0/1` shows them administratively down. Fix: `no shutdown` on both. Proof of recovery: Po1 back to SU with two bundled members, and a ping from PC-C4 to 192.168.20.1 answers.
 2. **One OSPF network statement removed (Layer 3).** On Alex-R1 remove the 192.168.110.0 statement. Symptom: Cairo cannot reach the Alexandria management VLAN or the Alexandria controller. Proof: no O route for 192.168.110.0 on Cairo-R2 and `show ip ospf database router 192.168.255.3` no longer lists that link. Fix: re-enter the statement. Proof of recovery: the O route returns and a ping to 192.168.110.20 answers.
 3. **DHCP relay missing on one subinterface (Services).** On Alex-R1 remove the helper under G0/0.20. Symptom: PC-A3 and PC-A4 get 169.254.x.x; the Alexandria management PCs still work and the Alexandria laptops fail the same way at their next renewal, because their traffic is switched locally into VLAN 20. Proof: `show running-config interface g0/0.20` has no helper, the PC shows an APIPA address, and the server has no lease in that range. Fix: restore the helper and renew. Proof of recovery: the PC gets an address in the Alexandria employee range and `ping www.company.com` answers.
-
----
-
-## 9. Constraints the plan must obey
-
-1. Use exactly the names, addresses, VLAN numbers, ports, passwords and passphrase in this document. Change nothing.
-2. No device, VLAN, subnet or route may be added beyond what is described.
-3. SSH only; Telnet must not be usable anywhere.
-4. Every phase must end with a verification gate that can actually pass with only the configuration completed up to that point. A check that depends on a later phase must be moved, not left failing.
-5. Anything that depends on the Packet Tracer version (controller port labels, controller menu wording, available switch model) must be stated as an assumption with a fallback, never invented.
-6. Every command must be shown in full, with the exact prompt or the exact GUI path, and the value typed.
-7. Nothing may be left to the reader's judgment: no "configure OSPF as needed", no "assign appropriate addresses".
-
----
-
-## 10. What you must produce
-
-Produce **one complete execution plan**, in English, that a person who has never seen this project can follow from an empty Packet Tracer workspace to a finished, verified network without making a single decision of their own.
-
-**Shape of the output.**
-
-1. **Numbered phases**, in an order you choose, subject to the rule that each phase's verification can pass using only what has been built so far. Between them, the phases must cover at least: building and cabling the topology; the basic settings on all nine network devices; VLANs, access ports, trunks and EtherChannel; the router-on-a-stick gateways; the WAN links and loopbacks; OSPF, the default route and NAT; DHCP, DNS and HTTP; the two wireless controllers, the six access points and the six laptops; IPv6 and OSPFv3; port security and shutting unused ports; the final acceptance test. If you include the optional fault layer of section 8, it is a separate phase after all of the above.
-2. **Numbered steps inside every phase.** Each step must state: the exact device, the exact interface or GUI path, the exact commands or values to enter, and the expected output or the verification command with its expected result. Include the save point at the end of each phase (file name and what state it captures).
-3. **A copy-paste block per device** as an appendix: the full configuration of that device in order, exactly as it would be typed, ready to paste.
-4. **A verification checklist** that maps each of the ten requirements to its proof step, so the person can tick them off one by one.
-5. **A troubleshooting table**: symptom, most likely cause, command that confirms it, fix. At minimum cover: a PC with a 169.254 address, an AP that will not associate, a laptop on the wrong AP, an EtherChannel member not bundled, a VLAN not reaching the router, a missing OSPF neighbor, the website failing by name but working by address, and an err-disabled port.
-6. **An explicit statement at the top of the plan** of the assumptions you had to make (if any) and of anything the plan cannot determine from this description, phrased as a question to the person, not as a silent choice.
-
-The plan is complete only when every one of the ten requirements has a phase that builds it, a step that verifies it, and a line in the checklist that proves it. Nothing in it may depend on a document other than this description.
