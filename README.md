@@ -91,7 +91,7 @@ The newest file today is `packet-tracer/Company-Phase7.pkt`: everything through 
 This is a build in progress, and the repository says so rather than pretending otherwise:
 
 - Seven Packet Tracer files are committed, one per finished phase: `Company-Phase1.pkt` (cabling), `Company-Phase2.pkt` (base settings), `Company-Phase3.pkt` (the switching layer), `Company-Phase4.pkt` (router-on-a-stick), `Company-Phase5.pkt` (the WAN links and loopbacks), `Company-Phase6.pkt` (OSPF, the default route and NAT overload) and `Company-Phase7.pkt` (the server, DHCP, DNS, HTTP and the wired PCs). Open the seventh one.
-- One screenshot is committed, `screenshots/phase-01/topology-complete.jpg`, the finished cabling of Phase 1.
+- Six screenshots are committed: `screenshots/phase-01/topology-complete.jpg` for the finished cabling of Phase 1, and five in `screenshots/phase-07/` for the DHCP leases on three PCs and the site open by name from both branches.
 - Phases 1 to 7 are ticked in `PROGRESS.md`, with the logs in `docs/build-log/phase-1-2.md`, `docs/build-log/phase-3.md`, `docs/build-log/phase-4-5.md`, `docs/build-log/phase-6.md` and `docs/build-log/phase-7.md`. The ten requirements stay unticked until each one's check passes on the final file; requirement 1's settings are in place on the Phase 2 file, requirement 3's on the Phase 3 file, requirements 8 and 9's on the Phase 6 file, and requirements 2, 4 and 5's services on the Phase 7 file.
 - The requirement table, the checklist in `PROGRESS.md` and the phase list are the record of what has been verified, not a plan of what will be claimed later.
 
