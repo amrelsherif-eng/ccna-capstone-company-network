@@ -48,8 +48,8 @@ Cairo VLAN 10 is 192.168.10.0/24 and VLAN 20 is 192.168.20.0/24; Alexandria VLAN
 | # | Requirement | Status |
 |---|---|---|
 | 1 | Basic settings on all routers and switches: hostnames, enable secret, console password, banner, SSH only on VTY, local user, domain name and RSA key | settings in place, check pending |
-| 2 | VLAN 10 and VLAN 20 in the main branch, trunk to the router, inter-VLAN routing, three PCs in each VLAN | in progress |
-| 3 | Switches in the main branch joined by EtherChannel, PortFast on the PC ports | in progress |
+| 2 | VLAN 10 and VLAN 20 in the main branch, trunk to the router, inter-VLAN routing, three PCs in each VLAN | VLANs, trunk and access ports in place; inter-VLAN routing is Phase 4 |
+| 3 | Switches in the main branch joined by EtherChannel, PortFast on the PC ports | in place, check pending |
 | 4 | PCs and laptops get their addresses automatically by DHCP | in progress |
 | 5 | DNS and HTTP on the server; the website opens by name, not by address | in progress |
 | 6 | A WLC in each branch, every AP joined to it, the SSID with WPA2, one laptop per AP, APs working from the controller and not standalone | in progress |
@@ -58,7 +58,7 @@ Cairo VLAN 10 is 192.168.10.0/24 and VLAN 20 is 192.168.20.0/24; Alexandria VLAN
 | 9 | One main-branch router connects to the internet, carries the default route, and passes it to the other routers through OSPF | in progress |
 | 10 | Port security on one PC port, and every unused port shut down | in progress |
 
-Every row is still open because that is where the build is. Requirement 1's settings are in place on the Phase 2 file and it moves to *done* when its check passes on the final file. Each row moves to *done* only when its own verification passes on the finished file, and the evidence for it is a screenshot in `screenshots/`.
+Every row is still open because that is where the build is. Requirement 1's settings are in place on the Phase 2 file, and requirement 3's EtherChannel and PortFast on the Phase 3 file; each moves to *done* when its check passes on the final file. Each row moves to *done* only when its own verification passes on the finished file, and the evidence for it is a screenshot in `screenshots/`.
 
 ## Repository layout
 
@@ -84,13 +84,13 @@ The English and Arabic editions carry the same content; the Arabic edition is ri
 
 You need **Cisco Packet Tracer 8.x**. Open the newest `packet-tracer/Company-Phase*.pkt`, or `Company-CCNA-Final.pkt` when the build is complete.
 
-The newest file today is `packet-tracer/Company-Phase2.pkt`: the full cabling, and the base settings on all nine network devices. `Company-Phase1.pkt` holds the cabling alone. What each file ends with, and how it was checked, is in `docs/build-log/`.
+The newest file today is `packet-tracer/Company-Phase3.pkt`: the full cabling, the base settings on all nine network devices, and the switching layer (VLANs, EtherChannels, trunks, access ports and switch management). `Company-Phase1.pkt` holds the cabling alone and `Company-Phase2.pkt` the cabling plus the base settings. What each file ends with, and how it was checked, is in `docs/build-log/`.
 
 ## Where the build stands
 
 This is a build in progress, and the repository says so rather than pretending otherwise:
 
-- Two Packet Tracer files are committed: `Company-Phase1.pkt` (cabling) and `Company-Phase2.pkt` (cabling plus base settings on all nine network devices). Open the second one.
+- Three Packet Tracer files are committed: `Company-Phase1.pkt` (cabling), `Company-Phase2.pkt` (cabling plus base settings on all nine network devices) and `Company-Phase3.pkt` (the same plus the VLANs, EtherChannels, trunks, access ports, PortFast and the five management SVIs). Open the third one.
 - One screenshot is committed, `screenshots/phase-01/topology-complete.jpg`, the finished cabling of Phase 1.
-- Phase 1 and Phase 2 are ticked in `PROGRESS.md`, with the log in `docs/build-log/phase-1-2.md`. The ten requirements stay unticked until each one's check passes on the final file; requirement 1's settings are already in place on the Phase 2 file.
+- Phase 1, Phase 2 and Phase 3 are ticked in `PROGRESS.md`, with the logs in `docs/build-log/phase-1-2.md` and `docs/build-log/phase-3.md`. The ten requirements stay unticked until each one's check passes on the final file; requirement 1's settings are already in place on the Phase 2 file and requirement 3's on the Phase 3 file.
 - The requirement table, the checklist in `PROGRESS.md` and the phase list are the record of what has been verified, not a plan of what will be claimed later.
