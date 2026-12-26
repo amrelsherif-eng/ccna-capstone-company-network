@@ -1,11 +1,11 @@
 # Progress
 
-The build runs in twelve phases, in the order of the build book in `docs/build-book/`. Nothing here is ticked yet: a box is ticked when that phase is finished on the Packet Tracer file and its verification passes.
+The build runs in twelve phases, in the order of the build book in `docs/build-book/`. A box is ticked when that phase is finished on the Packet Tracer file and its verification passes. Phase 1 and Phase 2 are done as of 2026-12-26; the log for them is `docs/build-log/phase-1-2.md`.
 
 ## Phases
 
-- [ ] Phase 1: workspace, devices, modules, power and cabling
-- [ ] Phase 2: basic settings on all nine network devices
+- [x] Phase 1: workspace, devices, modules, power and cabling
+- [x] Phase 2: basic settings on all nine network devices
 - [ ] Phase 3: VLANs, EtherChannels, trunks, access ports, PortFast and switch management
 - [ ] Phase 4: inter-VLAN routing on Cairo-R2 and Alex-R1 (router-on-a-stick)
 - [ ] Phase 5: WAN point-to-point links and loopback interfaces
@@ -19,7 +19,7 @@ The build runs in twelve phases, in the order of the build book in `docs/build-b
 
 ## The ten requirements
 
-- [ ] 1. Basic settings on all routers and switches
+- [ ] 1. Basic settings on all routers and switches (the settings are in place as of the Phase 2 file; the box waits for the appendix B check on the final file)
 - [ ] 2. VLAN 10 and VLAN 20 in the main branch, trunk to the router, inter-VLAN routing, three PCs in each VLAN
 - [ ] 3. EtherChannel between the main-branch switches, PortFast on the PC ports
 - [ ] 4. DHCP for PCs and laptops
