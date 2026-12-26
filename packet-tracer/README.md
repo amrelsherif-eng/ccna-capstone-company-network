@@ -1,6 +1,6 @@
 # Packet Tracer files
 
-One file per finished phase, saved from Cisco Packet Tracer 8.x. The name says which phase the file ends with:
+One file per finished phase, saved from Cisco Packet Tracer 9.0.1. The name says which phase the file ends with:
 
 | File | What it holds |
 |---|---|
@@ -23,3 +23,7 @@ Committed so far:
 | `Company-Phase5.pkt` | The same, plus the three /30 WAN links and the four loopbacks, every link answering a ping | `docs/build-log/phase-4-5.md` |
 | `Company-Phase6.pkt` | The same, plus OSPF area 0 on all three routers, the static default route on Cairo-R1 and NAT overload | `docs/build-log/phase-6.md` |
 | `Company-Phase7.pkt` | The same, plus the server with DHCP, DNS and HTTP, the two relays, and all ten wired PCs on their leases. The two controller ports are shut on this file | `docs/build-log/phase-7.md` |
+| `Company-Phase8.pkt` | The same, plus both controllers, all six APs registered and the six laptops on VLAN 20, each on its own AP | `docs/build-log/phase-8.md` |
+| `Company-Phase9.pkt` | The same, plus IPv6 on VLAN 10 with SLAAC and OSPFv3 between the routers | `docs/build-log/phase-9-10.md` |
+| `Company-Phase10.pkt` | The same, plus port security on SW-C2 Fa0/8 and every unused port shut | `docs/build-log/phase-9-10.md` |
+| `Company-CCNA-Final.pkt` | The finished network. Same content as Phase 10; this is the file the acceptance test ran on | `docs/build-log/phase-11.md` |

@@ -11,7 +11,7 @@
 
 ## 1. Environment and fixed constraints
 
-The build target is **Cisco Packet Tracer** (any 8.x release). The following behaviours are known and the plan must respect them:
+The build target is **Cisco Packet Tracer** (built and tested on 9.0.1). The following behaviours are known and the plan must respect them:
 
 1. **Access points must be the lightweight model.** The device to place is **LAP-PT**. The ordinary Access-Point-PT device never joins a controller, so it cannot satisfy the wireless requirement.
 2. **A lightweight AP has no configuration of its own.** It gets its address by DHCP from the management VLAN pool, then finds the controller by broadcast discovery on that same subnet. The controller's management address therefore has to sit inside the branch management VLAN.
@@ -19,7 +19,7 @@ The build target is **Cisco Packet Tracer** (any 8.x release). The following beh
 4. **The wireless controller is configured through its GUI**, in a browser, not by CLI: management interface, dynamic interfaces, WLANs, access-point association, and a clients page that shows which client is on which AP.
 5. **Router model is 2911** with interfaces G0/0, G0/1, G0/2. **Switch model is 2960-24TT** with Fa0/1 to Fa0/24 plus G0/1 and G0/2.
 6. **`show interfaces status` exists on the switches but not on the 2911 routers.** On routers the port-state check is `show ip interface brief`.
-7. **A laptop joins the AP with the strongest signal in the workspace**, so where the laptop icon is placed decides which AP it uses.
+7. **A laptop joins the AP with the strongest signal**, and the distance is measured in the Physical view. Where the icon sits on the logical canvas does not matter.
 8. **There is no real Internet.** The Internet is simulated by one extra router running a loopback of 8.8.8.8/32.
 9. **Anything version-dependent is an assumption, not a fact.** If the user's Packet Tracer labels a controller port or a controller menu differently from the wording in this document, the plan must say so explicitly and give the equivalent, instead of inventing a value. Known version-sensitive points: the physical port name on the WLC 2504, the exact tab names inside the WLC GUI, and whether the switch model available is the 2960 or a 3560.
 
@@ -92,10 +92,10 @@ Totals: 4 routers, 5 switches, 2 controllers, 6 access points, 1 server, 10 PCs,
 | 9 | SW-C1 Fa0/10 | Server Fa0 | access, VLAN 10 |
 | 10 | SW-C1 Fa0/11 | WLC-Cairo management port | trunk, native VLAN 10, allowed 10 and 20 |
 | 11 | SW-A1 Fa0/11 | WLC-Alex management port | trunk, native VLAN 10, allowed 10 and 20 |
-| 12 | SW-C1 Fa0/21, Fa0/22 | AP-C1, AP-C2 | access, VLAN 10 |
-| 13 | SW-C3 Fa0/21, Fa0/22 | AP-C3, AP-C4 | access, VLAN 10 |
-| 14 | SW-A1 Fa0/21 | AP-A1 | access, VLAN 10 |
-| 15 | SW-A2 Fa0/21 | AP-A2 | access, VLAN 10 |
+| 12 | SW-C1 Fa0/21, Fa0/22 | AP-C1, AP-C2 | trunk, native VLAN 10, allowed 10,20 |
+| 13 | SW-C3 Fa0/21, Fa0/22 | AP-C3, AP-C4 | trunk, native VLAN 10, allowed 10,20 |
+| 14 | SW-A1 Fa0/21 | AP-A1 | trunk, native VLAN 10, allowed 10,20 |
+| 15 | SW-A2 Fa0/21 | AP-A2 | trunk, native VLAN 10, allowed 10,20 |
 | 16 | SW-C3 Fa0/6, 7, 8 | PC-C1, PC-C2, PC-C3 | access, VLAN 10, PortFast |
 | 17 | SW-C2 Fa0/6, 7, 8 | PC-C4, PC-C5, PC-C6 | access, VLAN 20, PortFast (Fa0/8 also port security) |
 | 18 | SW-A1 Fa0/6, 7 | PC-A1, PC-A2 | access, VLAN 10, PortFast |
@@ -201,14 +201,14 @@ Access ports, each `switchport mode access` with its VLAN, and `spanning-tree po
 | Switch | Ports | VLAN | Device |
 |---|---|---|---|
 | SW-C1 | Fa0/10 | 10 | Server |
-| SW-C1 | Fa0/21, Fa0/22 | 10 | AP-C1, AP-C2 |
+| SW-C1 | Fa0/21, Fa0/22 | trunk, native 10 | AP-C1, AP-C2 |
 | SW-C2 | Fa0/6, Fa0/7, Fa0/8 | 20 | PC-C4, PC-C5, PC-C6 |
 | SW-C3 | Fa0/6, Fa0/7, Fa0/8 | 10 | PC-C1, PC-C2, PC-C3 |
-| SW-C3 | Fa0/21, Fa0/22 | 10 | AP-C3, AP-C4 |
+| SW-C3 | Fa0/21, Fa0/22 | trunk, native 10 | AP-C3, AP-C4 |
 | SW-A1 | Fa0/6, Fa0/7 | 10 | PC-A1, PC-A2 |
-| SW-A1 | Fa0/21 | 10 | AP-A1 |
+| SW-A1 | Fa0/21 | trunk, native 10 | AP-A1 |
 | SW-A2 | Fa0/6, Fa0/7 | 20 | PC-A3, PC-A4 |
-| SW-A2 | Fa0/21 | 10 | AP-A2 |
+| SW-A2 | Fa0/21 | trunk, native 10 | AP-A2 |
 
 Trunks: SW-C1 G0/1 and SW-A1 G0/1 (to the routers, native VLAN 1, allowed 10 and 20), the two controller ports (native VLAN 10, allowed 10 and 20), and the three EtherChannels (native VLAN 1, allowed 10 and 20).
 
@@ -283,9 +283,12 @@ Passive interfaces: every VLAN subinterface and the loopback, on each router. Th
 | WLAN profile and SSID | Company-WiFi | Company-WiFi |
 | Security | WPA2 policy, PSK, passphrase Company@12345 | WPA2 policy, PSK, passphrase Company@12345 |
 | Interface bound to the WLAN | employees | employees |
+| Switching mode of the WLAN | FlexConnect local switching, local authentication | FlexConnect local switching, local authentication |
 | APs that must associate | AP-C1, AP-C2, AP-C3, AP-C4 | AP-A1, AP-A2 |
 
-Laptop-to-AP pairing that must hold at the end: LAP-C1 on AP-C1, LAP-C2 on AP-C2, LAP-C3 on AP-C3, LAP-C4 on AP-C4, LAP-A1 on AP-A1, LAP-A2 on AP-A2. The controller acts as DHCP proxy for its clients, so a laptop never talks to the DHCP server directly.
+Laptop-to-AP pairing that must hold at the end: LAP-C1 on AP-C1, LAP-C2 on AP-C2, LAP-C3 on AP-C3, LAP-C4 on AP-C4, LAP-A1 on AP-A1, LAP-A2 on AP-A2. The WLAN uses FlexConnect local switching and local authentication: the controller manages the APs, and each AP puts its clients straight into VLAN 20 on a trunk port. A laptop's DHCP request therefore reaches the branch router like a wired PC's and is relayed by the helper on G0/0.20.
+
+> Changed on 2026-12-27. The first design used central switching with access ports for the APs. In Packet Tracer 9.0.1 the WLC-2504 sends centrally switched client traffic out untagged, so the laptops landed in native VLAN 10. The evidence is in `docs/build-log/phase-8.md`.
 
 ### 6.10 IPv6 and OSPFv3
 
@@ -330,7 +333,7 @@ If the plan includes it, it comes after everything above works, and it uses a **
 
 1. **Both EtherChannel members shut down (Layer 2).** Shut SW-C2 Fa0/1 and Fa0/2. Symptom: PC-C4 to PC-C6 lose the network while SW-C3 is fine. Proof: `show etherchannel summary` shows Po1 as SD with both members flagged D, and `show interfaces fa0/1` shows them administratively down. Fix: `no shutdown` on both. Proof of recovery: Po1 back to SU with two bundled members, and a ping from PC-C4 to 192.168.20.1 answers.
 2. **One OSPF network statement removed (Layer 3).** On Alex-R1 remove the 192.168.110.0 statement. Symptom: Cairo cannot reach the Alexandria management VLAN or the Alexandria controller. Proof: no O route for 192.168.110.0 on Cairo-R2 and `show ip ospf database router 192.168.255.3` no longer lists that link. Fix: re-enter the statement. Proof of recovery: the O route returns and a ping to 192.168.110.20 answers.
-3. **DHCP relay missing on one subinterface (Services).** On Alex-R1 remove the helper under G0/0.20. Symptom: PC-A3 and PC-A4 get 169.254.x.x; the Alexandria management PCs still work and the laptops are unaffected because the controller is their DHCP proxy. Proof: `show running-config interface g0/0.20` has no helper, the PC shows an APIPA address, and the server has no lease in that range. Fix: restore the helper and renew. Proof of recovery: the PC gets an address in the Alexandria employee range and `ping www.company.com` answers.
+3. **DHCP relay missing on one subinterface (Services).** On Alex-R1 remove the helper under G0/0.20. Symptom: PC-A3 and PC-A4 get 169.254.x.x; the Alexandria management PCs still work and the Alexandria laptops fail the same way at their next renewal, because their traffic is switched locally into VLAN 20. Proof: `show running-config interface g0/0.20` has no helper, the PC shows an APIPA address, and the server has no lease in that range. Fix: restore the helper and renew. Proof of recovery: the PC gets an address in the Alexandria employee range and `ping www.company.com` answers.
 
 ---
 

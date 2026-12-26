@@ -12,3 +12,8 @@ desktop.ini
 .vscode/
 .idea/
 *.swp
+
+# Packet Tracer autosaves and local safety copies
+packet-tracer/*.bak
+packet-tracer/*-wip.pkt
+packet-tracer/_backup-before-fix/
