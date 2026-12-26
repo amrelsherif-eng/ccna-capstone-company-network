@@ -1,15 +1,15 @@
 # Progress
 
-The build runs in twelve phases, in the order of the build book in `docs/build-book/`. A box is ticked when that phase is finished on the Packet Tracer file and its verification passes. Phase 1, Phase 2 and Phase 3 are done as of 2026-12-26; the logs are `docs/build-log/phase-1-2.md` and `docs/build-log/phase-3.md`.
+The build runs in twelve phases, in the order of the build book in `docs/build-book/`. A box is ticked when that phase is finished on the Packet Tracer file and its verification passes. Phases 1 to 6 are done as of 2026-12-26; the logs are `docs/build-log/phase-1-2.md`, `docs/build-log/phase-3.md`, `docs/build-log/phase-4-5.md` and `docs/build-log/phase-6.md`.
 
 ## Phases
 
 - [x] Phase 1: workspace, devices, modules, power and cabling
 - [x] Phase 2: basic settings on all nine network devices
 - [x] Phase 3: VLANs, EtherChannels, trunks, access ports, PortFast and switch management
-- [ ] Phase 4: inter-VLAN routing on Cairo-R2 and Alex-R1 (router-on-a-stick)
-- [ ] Phase 5: WAN point-to-point links and loopback interfaces
-- [ ] Phase 6: OSPF area 0, the default route and NAT overload
+- [x] Phase 4: inter-VLAN routing on Cairo-R2 and Alex-R1 (router-on-a-stick)
+- [x] Phase 5: WAN point-to-point links and loopback interfaces
+- [x] Phase 6: OSPF area 0, the default route and NAT overload
 - [ ] Phase 7: the central server, DHCP, DNS, HTTP, the relays and the wired PCs
 - [ ] Phase 8: the two wireless controllers, the six access points and the six laptops
 - [ ] Phase 9: IPv6 on VLAN 10, OSPFv3 and SLAAC
@@ -20,14 +20,14 @@ The build runs in twelve phases, in the order of the build book in `docs/build-b
 ## The ten requirements
 
 - [ ] 1. Basic settings on all routers and switches (the settings are in place as of the Phase 2 file; the box waits for the appendix B check on the final file)
-- [ ] 2. VLAN 10 and VLAN 20 in the main branch, trunk to the router, inter-VLAN routing, three PCs in each VLAN
+- [ ] 2. VLAN 10 and VLAN 20 in the main branch, trunk to the router, inter-VLAN routing, three PCs in each VLAN (the VLANs, trunk, access ports and both routers' subinterfaces are in place as of the Phase 4 file; the PCs get addresses in Phase 7, and the check runs after that)
 - [ ] 3. EtherChannel between the main-branch switches, PortFast on the PC ports (in place as of the Phase 3 file; the box waits for the appendix B check on the final file)
 - [ ] 4. DHCP for PCs and laptops
 - [ ] 5. DNS and HTTP on the server, the site opens by name
 - [ ] 6. A WLC per branch with every AP joined, WPA2 SSID, one laptop per AP
 - [ ] 7. IPv6 on VLAN 10 with SLAAC and a ping that proves it
-- [ ] 8. OSPF between the three routers with loopback router-ids
-- [ ] 9. Default route on the edge router, carried to the others by OSPF
+- [ ] 8. OSPF between the three routers with loopback router-ids (in place as of the Phase 6 file; the box waits for the appendix B check on the final file)
+- [ ] 9. Default route on the edge router, carried to the others by OSPF (in place as of the Phase 6 file; the box waits for the appendix B check, and NAT translation is first proved by Phase 7 traffic)
 - [ ] 10. Port security on one PC port, every unused port shut
 
 ## How a box gets ticked
