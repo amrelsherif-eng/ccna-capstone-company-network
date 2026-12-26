@@ -32,4 +32,4 @@ The build runs in twelve phases, in the order of the build book in `docs/build-b
 
 ## How a box gets ticked
 
-A phase is ticked when its last step in the build book passes on the file that gets committed for it, and the file is in `packet-tracer/`. A requirement is ticked when the check listed for it in the build book's appendix B passes on the final file, with a screenshot in `screenshots/` named after the requirement it proves.
+A phase is ticked when its last step in the build book passes on the file that gets committed for it, and the file is in `packet-tracer/`. A requirement is ticked when the check listed for it in the build book's appendix B passes on the final file, with a screenshot in `screenshots/` named after the step it proves.
