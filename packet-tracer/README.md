@@ -19,3 +19,6 @@ Committed so far:
 | `Company-Phase1.pkt` | 34 devices placed and named, 30 copper cables, every link up | `docs/build-log/phase-1-2.md` |
 | `Company-Phase2.pkt` | The same, plus the base settings on all nine network devices | `docs/build-log/phase-1-2.md` |
 | `Company-Phase3.pkt` | The same, plus VLAN 10 and 20, the three EtherChannels, the trunks, the access ports, PortFast and the five management SVIs | `docs/build-log/phase-3.md` |
+| `Company-Phase4.pkt` | The same, plus router-on-a-stick on Cairo-R2 and Alex-R1: four VLAN subinterfaces, both VLAN networks connected on each router | `docs/build-log/phase-4-5.md` |
+| `Company-Phase5.pkt` | The same, plus the three /30 WAN links and the four loopbacks, every link answering a ping | `docs/build-log/phase-4-5.md` |
+| `Company-Phase6.pkt` | The same, plus OSPF area 0 on all three routers, the static default route on Cairo-R1 and NAT overload | `docs/build-log/phase-6.md` |
