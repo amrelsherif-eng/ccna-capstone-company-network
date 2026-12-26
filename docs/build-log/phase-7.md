@@ -35,6 +35,16 @@ Every one of the ten came up on the right subnet for its VLAN, which is the proo
 - From PC-C1: ping 8.8.8.8 succeeded. That is the first end-to-end proof through the edge: the packet left on the default route and came back through NAT overload, which until now was only configured, never exercised.
 - The company page opened by name, not by address, from PC-C1 and from PC-A3, so DNS and HTTP work in both branches.
 
+**Pictures**, in `screenshots/phase-07/`, named after the step each one proves:
+
+| File | What it shows |
+|---|---|
+| `7.13-dhcp-address-on-pc-c3.jpg` | PC-C3 with 192.168.10.106, gateway 192.168.10.1, DNS 192.168.10.10, and "DHCP request successful" |
+| `7.14-dhcp-address-on-pc-a1.jpg` | PC-A1 with 192.168.110.101 |
+| `7.14-dhcp-address-on-pc-a2.jpg` | PC-A2 with 192.168.110.102 |
+| `7.15-site-by-name-on-pc-c1.jpg` | The Company page open at `http://www.company.com` from PC-C1 |
+| `7.15-site-by-name-on-pc-a3.jpg` | The same page from PC-A3 |
+
 ## The VLAN 10 DHCP problem, and what was done about it
 
 Both WLC-2504 controllers sit on trunks whose native VLAN is 10, and they were answering DHCP broadcasts in VLAN 10 with 192.168.1.x addresses. A client that heard the controller first took a wrong address, which is what broke VLAN 10.
