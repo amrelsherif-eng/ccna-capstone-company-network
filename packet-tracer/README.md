@@ -18,3 +18,4 @@ Committed so far:
 |---|---|---|
 | `Company-Phase1.pkt` | 34 devices placed and named, 30 copper cables, every link up | `docs/build-log/phase-1-2.md` |
 | `Company-Phase2.pkt` | The same, plus the base settings on all nine network devices | `docs/build-log/phase-1-2.md` |
+| `Company-Phase3.pkt` | The same, plus VLAN 10 and 20, the three EtherChannels, the trunks, the access ports, PortFast and the five management SVIs | `docs/build-log/phase-3.md` |
